@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef4ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1410" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Guadalaplant">
+<title>Guadalaplant</title>
+<style>
+  :root{
+    --bg:#eef4ec; --surface:#fff; --surface2:#f4f8f2; --ink:#15231a; --muted:#677a6c; --line:#e2ebdf;
+    --brand:#1e9e4f; --ok:#21b158; --ok-bg:#e4f6ea; --ok-ink:#0b6b2e;
+    --warn:#e09a00; --warn-bg:#fff3d4; --warn-ink:#875c00;
+    --bad:#e2483d; --bad-bg:#ffe6e2; --bad-ink:#a1241b;
+    --blue:#2f7de1; --blue-bg:#e3efff;
+    --shadow:0 1px 2px rgba(18,40,24,.05),0 6px 20px rgba(18,40,24,.07);
+    --r:22px; color-scheme:light dark;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0e1410; --surface:#172019; --surface2:#1e2921; --ink:#e7f0e9; --muted:#91a495; --line:#273329;
+      --brand:#2fb764; --ok-bg:#163221; --ok-ink:#82e2a6; --warn-bg:#352a0e; --warn-ink:#f3c860;
+      --bad-bg:#3b1915; --bad-ink:#ff9a90; --blue-bg:#16263d; --blue:#7fb2ff;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  body{overscroll-behavior-y:none}
+  button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  .app{max-width:480px;margin:0 auto;overflow-x:clip;min-height:100vh;min-height:100dvh;padding:0 16px calc(100px + env(safe-area-inset-bottom))}
+
+  /* header */
+  .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;
+       padding:calc(env(safe-area-inset-top) + 14px) 2px 14px;background:linear-gradient(var(--bg) 78%,transparent)}
+  .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand)}
+  h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip{display:inline-flex;align-items:center;gap:7px;flex:none;font-size:13px;font-weight:700;padding:8px 12px;border-radius:99px;border:0}
+  .chip i{width:8px;height:8px;border-radius:50%;background:currentColor}
+  .chip.demo{background:var(--warn-bg);color:var(--warn-ink)}
+  .chip.live{background:var(--ok-bg);color:var(--ok-ink)}
+  .chip.live i{animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* views */
+  .view{display:none}
+  .view.on{display:block;animation:fade .28s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{background:var(--surface);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+  .sect{margin:24px 4px 10px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .lead{color:var(--muted);margin:0 4px 14px;font-size:14px;line-height:1.45}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+  /* hero */
+  .hero{position:relative;border-radius:30px;padding:14px 12px 18px;text-align:center;box-shadow:var(--shadow);background:var(--surface);transition:background .5s}
+  .hero.ok{background:linear-gradient(180deg,var(--ok-bg),var(--surface) 88%)}
+  .hero.warn{background:linear-gradient(180deg,var(--warn-bg),var(--surface) 88%)}
+  .hero.bad{background:linear-gradient(180deg,var(--bad-bg),var(--surface) 88%)}
+  .stagewrap{display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .nav{width:40px;height:40px;flex:none;border-radius:50%;border:0;background:var(--surface);color:var(--muted);display:grid;place-items:center;box-shadow:var(--shadow);opacity:.85}
+  .nav svg.i{width:18px;height:18px}
+  .stage{width:min(58vw,220px);aspect-ratio:1;margin:0 auto;touch-action:pan-y}
+  #art,#art svg,#art img{width:100%;height:100%;object-fit:contain;display:block}
+  .pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.86);opacity:.3}to{transform:none;opacity:1}}
+  .bob{animation:bob 1.6s ease-in-out infinite}
+  .shake{animation:shake .35s linear infinite}
+  .sway{animation:sway 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+  @keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  .hero h2{margin:6px 0 4px;font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .hero p{margin:0 8px;color:var(--muted);font-size:15px;line-height:1.4}
+  .pill{display:inline-flex;gap:6px;align-items:center;margin-top:12px;padding:7px 13px;border-radius:99px;font-size:13px;font-weight:700}
+  .pill svg.i{width:16px;height:16px;stroke-width:2.5}
+  .dots{display:flex;justify-content:center;margin-top:8px}
+  .dots button{width:30px;height:28px;border:0;background:none;display:grid;place-items:center;padding:0}
+  .dots button::after{content:"";width:7px;height:7px;border-radius:99px;background:var(--line);transition:width .25s,background .25s}
+  .dots button.on::after{width:20px;background:var(--muted)}
+  .testbar{display:none;align-items:center;gap:8px;margin-top:6px;font-size:13px;font-weight:700;color:var(--warn-ink)}
+  .testbar.show{display:inline-flex}
+  .testbar button{border:0;border-radius:99px;padding:7px 12px;background:var(--warn-bg);color:var(--warn-ink);font-weight:700;font-size:13px}
+
+  .alert{display:none;align-items:center;gap:10px;margin-top:12px;padding:13px 14px;border-radius:18px;background:var(--bad-bg);color:var(--bad-ink);font-weight:650;font-size:15px}
+  .alert.show{display:flex;animation:fade .3s ease}
+
+  /* tiles */
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .tile:last-child:nth-child(odd){grid-column:1 / -1}
+  .tile{display:block;width:100%;text-align:left;border:0;background:var(--surface);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);transition:transform .15s}
+  .trow{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+  .ring{position:relative;width:44px;height:44px;flex:none;color:var(--ok)}
+  .ring.warn{color:var(--warn)} .ring.bad{color:var(--bad)}
+  .ring svg.g{width:100%;height:100%;transform:rotate(-90deg);display:block}
+  .ring .trk{fill:none;stroke:var(--line);stroke-width:7}
+  .ring .arc{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .6s ease}
+  .ring svg.i{position:absolute;inset:0;margin:auto;width:18px;height:18px;color:var(--ink)}
+  .tval{margin-top:10px;font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .tval small{font-size:14px;color:var(--muted);font-weight:650;margin-left:2px}
+  .tlab{color:var(--muted);font-size:13px;font-weight:600;margin-top:2px}
+  .state{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
+  .state.ok{background:var(--ok-bg);color:var(--ok-ink)}
+  .state.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .state.bad{background:var(--bad-bg);color:var(--bad-ink)}
+
+  /* care */
+  .care{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .care .ic{width:46px;height:46px;border-radius:15px;background:var(--blue-bg);color:var(--blue);display:grid;place-items:center;flex:none}
+  .care .tx{flex:1;min-width:0}
+  .care b{display:block;font-size:15px}
+  .care small{color:var(--muted);font-size:13px}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:16px;border:0;font-weight:700;font-size:15px;transition:transform .12s,background .2s,opacity .2s}
+  .btn:active,.tile:active,.chr:active,.sc:active,.nav:active,.tabbar button:active{transform:scale(.95)}
+  .btn.primary{background:var(--brand);color:#fff;box-shadow:0 8px 18px -8px var(--brand)}
+  .btn.blue{background:var(--blue);color:#fff;box-shadow:0 8px 18px -8px var(--blue);min-height:44px;padding:0 14px;border-radius:14px}
+  .btn.ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.6}
+
+  /* history */
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);margin-bottom:12px}
+  .seg button{border:0;background:none;min-height:42px;border-radius:14px;font-weight:700;font-size:14px;color:var(--muted);transition:background .2s,color .2s}
+  .seg button.on{background:var(--ok-bg);color:var(--ok-ink)}
+  .big{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .big small{font-size:17px;color:var(--muted);font-weight:650;margin-left:3px;letter-spacing:0}
+  .sub{color:var(--muted);font-size:13px;font-weight:600;margin-top:4px}
+  .chart{width:100%;height:auto;display:block;margin:14px 0 10px;overflow:visible}
+  .chart .band{fill:var(--ok-bg)}
+  .chart .lim{stroke:var(--ok);stroke-dasharray:4 5;stroke-width:1.2;opacity:.7}
+  .chart .line{fill:none;stroke:var(--brand);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+  .chart .dot{stroke:var(--surface);stroke-width:3;fill:var(--ok)}
+  .chart .dot.warn{fill:var(--warn)} .chart .dot.bad{fill:var(--bad)}
+  .chart text{font-size:10px;fill:var(--muted);font-weight:600}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mini div{background:var(--surface2);border-radius:14px;padding:10px 6px;text-align:center}
+  .mini b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+  .mini span{font-size:12px;color:var(--muted);font-weight:600}
+  .hint{margin:12px 2px 0;color:var(--muted);font-size:13px}
+  #v-stats{touch-action:pan-y}
+  .slide-l{animation:inL .3s ease} .slide-r{animation:inR .3s ease} .nudge-l{animation:nudgeL .3s ease} .nudge-r{animation:nudgeR .3s ease}
+  @keyframes inL{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+  @keyframes inR{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
+  @keyframes nudgeL{50%{transform:translateX(-12px)}}
+  @keyframes nudgeR{50%{transform:translateX(12px)}}
+  .seg.sm{grid-template-columns:repeat(3,1fr);padding:3px;border-radius:14px;margin:0 0 12px}
+  .seg.sm button{min-height:34px;font-size:13px;border-radius:11px}
+  .seg.sm button.on{background:var(--ink);color:var(--bg)}
+  .chart .water{stroke:var(--blue);stroke-width:1.2;stroke-dasharray:3 4;opacity:.55}
+  .chart .wdot{fill:var(--blue)}
+  .chart .empty{font-size:12px;font-weight:700}
+  .chip.pulse i{animation:pulse 1s infinite}
+  .profiles{display:grid;gap:8px;margin-top:14px}
+  .prof{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:2px solid transparent;background:var(--surface2);border-radius:16px;padding:11px 14px;transition:transform .15s,border-color .2s,background .2s}
+  .prof:active{transform:scale(.97)}
+  .prof b{display:block;font-size:15px}
+  .prof small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+  .prof small.rg{color:var(--ink);opacity:.75;font-weight:600;margin-top:4px}
+  .prof .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+  .prof.on{border-color:var(--brand);background:var(--ok-bg)}
+  .prof.on .rd{border-color:var(--brand);background:var(--brand);box-shadow:inset 0 0 0 4px var(--ok-bg)}
+  .btn.danger{color:var(--bad-ink)}
+  .datacard b{font-size:16px}
+  .swipehint{display:flex;justify-content:center;gap:6px;margin:-2px 0 10px}
+  .swipehint i{width:6px;height:6px;border-radius:99px;background:var(--line);transition:width .25s,background .25s}
+  .swipehint i.on{width:18px;background:var(--brand)}
+  .prog{height:12px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:14px 0 8px}
+  .prog i{display:block;height:100%;border-radius:inherit;background:var(--ok);transition:width .6s}
+  .prog i.warn{background:var(--warn)} .prog i.bad{background:var(--bad)}
+  .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:600}
+
+  /* buddy */
+  .chars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .chr{position:relative;border:2px solid transparent;background:var(--surface);border-radius:20px;padding:10px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:var(--shadow);font-weight:700;font-size:13px;transition:transform .15s,border-color .2s,background .2s}
+  .chr .av{width:100%;max-width:86px;aspect-ratio:1}
+  .chr .av svg{width:100%;height:100%;display:block}
+  .chr.on{border-color:var(--brand);background:var(--ok-bg)}
+  .chr .ck{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;display:none;place-items:center}
+  .chr.on .ck{display:grid}
+  .chr .ck svg.i{width:13px;height:13px;stroke-width:3.2}
+
+  /* device */
+  .connhead{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  .bt{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:var(--surface2);color:var(--muted);flex:none;transition:background .3s,color .3s}
+  .bt.on{background:var(--blue-bg);color:var(--blue)}
+  .connhead b{display:block;font-size:16px}
+  .connhead small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.35}
+  .vstack{display:grid;gap:10px}
+  .scen{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sc{border:2px solid transparent;background:var(--surface);border-radius:18px;padding:12px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;box-shadow:var(--shadow);text-align:left;min-height:64px;transition:transform .15s,border-color .2s}
+  .sc .ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .sc.on{border-color:var(--brand)}
+  .field{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+  .field input{display:block;width:100%;margin-top:8px;min-height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:16px;font-weight:650;outline:none;transition:border-color .2s,box-shadow .2s}
+  .field input:focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--ok-bg)}
+  details.card summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:24px}
+  details.card summary::-webkit-details-marker{display:none}
+  details.card summary svg.i{transition:transform .2s;color:var(--muted)}
+  details[open] summary svg.i{transform:rotate(90deg)}
+  #log{margin-top:10px;font:12px ui-monospace,Consolas,monospace;color:var(--muted);white-space:pre-wrap;max-height:160px;overflow:auto}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin:26px 0 0}
+
+  /* tab bar */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;
+          background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+          border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+  .tabbar .in{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:480px}
+  .tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font-size:11.5px;font-weight:700;color:var(--muted);transition:transform .12s,color .2s}
+  .tabbar .pi{width:58px;height:32px;border-radius:99px;display:grid;place-items:center;transition:background .25s}
+  .tabbar button.on{color:var(--ink)}
+  .tabbar button.on .pi{background:var(--ok-bg);color:var(--ok-ink)}
+
+  .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;
+         background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:650;font-size:14px;transition:opacity .25s,transform .25s;z-index:20;max-width:88%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none !important;transition:none !important} }
+  @media (max-width:350px){ .tval{font-size:24px} .chars{grid-template-columns:repeat(2,1fr)} h1{font-size:23px} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div style="min-width:0">
+      <div class="eyebrow" id="eyebrow">Guadalaplant</div>
+      <h1 id="plantName">My plant</h1>
+    </div>
+    <button class="chip demo" id="mode"><i></i>Demo</button>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <section class="view" id="v-home">
+    <div class="hero ok" id="hero">
+      <div class="stagewrap">
+        <button class="nav" id="prevMood" aria-label="Previous mood"></button>
+        <div class="stage" id="stage"><div id="art"></div></div>
+        <button class="nav" id="nextMood" aria-label="Next mood"></button>
+      </div>
+      <h2 id="heroTitle"></h2>
+      <p id="heroText"></p>
+      <span class="pill state ok" id="pill"></span>
+      <div class="dots" id="dots"></div>
+      <div class="testbar" id="testbar"><span id="testTx"></span><button id="btnLive">Back to live</button></div>
+    </div>
+    <div class="alert" id="alert"><span id="alertIc"></span><span id="alertTx"></span></div>
+
+    <div class="tiles">
+      <button class="tile" id="t-moisture" data-k="moisture"></button>
+      <button class="tile" id="t-temp" data-k="temp"></button>
+      <button class="tile" id="t-hum" data-k="hum"></button>
+    </div>
+
+    <div class="card care">
+      <div class="ic" id="waterIc"></div>
+      <div class="tx"><b>Last watered</b><small id="wateredAgo">Not logged yet</small></div>
+      <button class="btn blue" id="btnWater">Watered</button>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section class="view" id="v-stats">
+    <div class="seg" id="seg">
+      <button data-k="moisture">Moisture</button><button data-k="temp">Temp</button><button data-k="hum">Humidity</button>
+    </div>
+    <div class="seg sm" id="range">
+      <button data-r="live">Live</button><button data-r="day">24 h</button><button data-r="week">7 days</button>
+    </div>
+    <div class="swipehint" id="swipeDots"><i></i><i></i><i></i></div>
+    <div class="card" id="statCard">
+      <div class="row">
+        <div><div class="big" id="sNow">-</div><div class="sub" id="sLab"></div></div>
+        <span class="state" id="sState"></span>
+      </div>
+      <div id="chart"></div>
+      <div class="mini">
+        <div><b id="sMin">-</b><span>Min</span></div>
+        <div><b id="sAvg">-</b><span>Average</span></div>
+        <div><b id="sMax">-</b><span>Max</span></div>
+      </div>
+      <p class="hint" id="sHint"></p>
+    </div>
+  </section>
+
+  <!-- ============ BUDDY ============ -->
+  <section class="view" id="v-chars">
+    <p class="lead">Pick who speaks for your plant. The face changes with soil moisture, temperature and air humidity.</p>
+    <div class="chars" id="pick"></div>
+  </section>
+
+  <!-- ============ DEVICE ============ -->
+  <section class="view" id="v-device">
+    <div class="card">
+      <div class="connhead">
+        <div class="bt" id="btIc"></div>
+        <div><b id="connTitle">Not connected</b><small id="support"></small></div>
+      </div>
+      <div class="vstack" id="connBtns">
+        <button class="btn primary block" id="btnConnect"></button>
+        <button class="btn ghost block" id="btnUsb">Connect via USB cable</button>
+        <button class="btn ghost block" id="btnDemo">Use demo data</button>
+      </div>
+    </div>
+
+    <h3 class="sect">Demo scenarios</h3>
+    <div class="scen" id="scen">
+      <button class="sc" data-s="ok"><span class="ib" style="background:var(--ok-bg);color:var(--ok-ink)" data-i="leaf"></span>All good</button>
+      <button class="sc" data-s="dry"><span class="ib" style="background:var(--warn-bg);color:var(--warn-ink)" data-i="sun"></span>Dry soil</button>
+      <button class="sc" data-s="wet"><span class="ib" style="background:var(--blue-bg);color:var(--blue)" data-i="moisture"></span>Too wet</button>
+      <button class="sc" data-s="cold"><span class="ib" style="background:var(--surface2);color:var(--muted)" data-i="snow"></span>Cold &amp; dark</button>
+    </div>
+
+    <h3 class="sect">Plant</h3>
+    <div class="card">
+      <label class="field">Plant name<input id="nameIn" maxlength="24" placeholder="e.g. Monstera" autocomplete="off"></label>
+      <div class="field" style="margin-top:18px">Plant type <span style="font-weight:600">(sets the healthy ranges)</span></div>
+      <div class="profiles" id="profiles"></div>
+    </div>
+
+    <h3 class="sect">Saved data</h3>
+    <div class="card datacard">
+      <b id="logCount">0 readings saved</b>
+      <div class="sub" id="logSpan">Readings from the pot are kept on this phone for 7 days.</div>
+      <div class="vstack" style="margin-top:14px">
+        <button class="btn ghost block" id="btnCsv"></button>
+        <button class="btn ghost block danger" id="btnClear"></button>
+      </div>
+    </div>
+
+    <h3 class="sect">Debug</h3>
+    <details class="card">
+      <summary>Bluetooth log <span id="logChev"></span></summary>
+      <div id="log">No messages yet.
+</div>
+    </details>
+
+    <p class="foot">Guadalaplant · Agile Methodologies, ESEIAAT 2026</p>
+  </section>
+</div>
+
+<nav class="tabbar">
+  <div class="in" id="tabs">
+    <button data-t="home"><span class="pi" data-i="home"></span>Home</button>
+    <button data-t="stats"><span class="pi" data-i="chart"></span>History</button>
+    <button data-t="chars"><span class="pi" data-i="smile"></span>Buddy</button>
+    <button data-t="device"><span class="pi" data-i="bt"></span>Device</button>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= Config ================= */
+const CFG = {
+  moisture:{ label:"Soil moisture", unit:"%",  min:0, max:100,  dry:30,  wet:70 },
+  temp:    { label:"Temperature",   unit:"°C", min:0, max:40,   dry:12,  wet:30 },   // dry = too cold, wet = too hot
+  hum:     { label:"Air humidity",  unit:"%",  min:0, max:100,  dry:35,  wet:65 }    // dry = too dry air, wet = too humid
+};
+const HIST = 40;
+const data = { moisture:[], temp:[], hum:[] };
+let battV = 6.0, scenario = "ok", timer = null;
+
+/* ================= Characters =================
+   Each character draws itself as SVG for 5 moods:
+   happy, meh, sad (cold), thirsty (dry), wet.
+   To use real pictures instead: put files into  App/images/
+   named  <character>-<mood>.png   e.g. merz-happy.png, groot-thirsty.png
+   Any picture that exists is used, the drawing is the fallback.            */
+const MOODS = ["happy","meh","sad","thirsty","wet"];
+const INK = "#1d2b20";
+
+/* shared face, drawn around (0,0). eye gap 22, mouth ~28 below */
+function face(m, o = {}){
+  const eye = o.eye || INK, cheek = o.cheek || "#ff9fb2";
+  const hi = (x,y)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`;
+  let e = "", mo = "", extra = "";
+  if (m==="happy"){
+    e = `<ellipse cx="-22" cy="0" rx="7" ry="9" fill="${eye}"/><ellipse cx="22" cy="0" rx="7" ry="9" fill="${eye}"/>${hi(-24,-3)}${hi(20,-3)}`;
+    mo = `<path d="M-14 20 Q0 40 14 20 Z" fill="#c94f4f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    extra = `<ellipse cx="-36" cy="16" rx="8" ry="5" fill="${cheek}" opacity=".6"/><ellipse cx="36" cy="16" rx="8" ry="5" fill="${cheek}" opacity=".6"/>`;
+  } else if (m==="meh"){
+    e = `<ellipse cx="-22" cy="2" rx="7" ry="5" fill="${eye}"/><ellipse cx="22" cy="2" rx="7" ry="5" fill="${eye}"/>
+         <path d="M-31 -4 H-13 M13 -4 H31" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+    mo = `<path d="M-10 28 H10" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  } else if (m==="sad"){
+    e = `<ellipse cx="-22" cy="2" rx="7" ry="9" fill="${eye}"/><ellipse cx="22" cy="2" rx="7" ry="9" fill="${eye}"/>${hi(-24,-1)}${hi(20,-1)}
+         <path d="M-33 -10 L-14 -18 M14 -18 L33 -10" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+    mo = `<path d="M-12 36 Q0 24 12 36" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+    extra = `<path d="M-30 14 q-4 8 0 11 q4 -3 0 -11Z" fill="#6aaaff"/><ellipse cx="-36" cy="18" rx="8" ry="5" fill="#9cc4ff" opacity=".7"/><ellipse cx="36" cy="18" rx="8" ry="5" fill="#9cc4ff" opacity=".7"/>
+             <path d="M-62 -10 l4 6 -4 6 4 6 M62 -10 l-4 6 4 6 -4 6 4 6" fill="none" stroke="#6aaaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else if (m==="thirsty"){
+    e = `<path d="M-30 2 Q-22 10 -14 2 M14 2 Q22 10 30 2" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+    mo = `<ellipse cx="0" cy="30" rx="9" ry="8" fill="#7a2e2e" stroke="${INK}" stroke-width="3"/><path d="M-5 34 Q0 52 5 34Z" fill="#ff8fa3" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    extra = `<path d="M46 -22 q-7 11 0 16 q7 -5 0 -16Z" fill="#6aaaff"/>`;
+  } else { /* wet */
+    e = `<circle cx="-22" cy="0" r="10" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="22" cy="0" r="10" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="-22" cy="1" r="4" fill="${eye}"/><circle cx="22" cy="1" r="4" fill="${eye}"/>`;
+    mo = `<path d="M-15 28 q4 -7 7.5 0 q4 7 7.5 0 q4 -7 7.5 0 q4 7 7.5 0" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
+    extra = `<path d="M-48 -44 q-6 9 0 13 q6 -4 0 -13Z M0 -58 q-6 9 0 13 q6 -4 0 -13Z M48 -44 q-6 9 0 13 q6 -4 0 -13Z" fill="#6aaaff"/>`;
+  }
+  return extra + e + mo;
+}
+const leaf = (x,y,a,fill,len=24) => `<g transform="translate(${x},${y}) rotate(${a})"><ellipse cx="0" cy="${-len+2}" rx="11" ry="${len}" fill="${fill}"/><path d="M0 0 V${-len*1.5}" stroke="#00000022" stroke-width="2"/></g>`;
+const droop = m => (m==="thirsty"||m==="sad") ? 78 : m==="wet" ? 45 : m==="meh" ? 45 : 22;
+
+/* Mario and Luigi share one drawing, only colours and the letter differ */
+function plumber(m, cap, capDark, shirt, letter){
+  return `<svg viewBox="0 0 200 200">
+    <path d="M34 200 Q34 152 100 152 Q166 152 166 200Z" fill="${shirt}"/>
+    <path d="M62 200 V178 Q100 166 138 178 V200Z" fill="#1f4fd0"/><path d="M68 170 V152 M132 170 V152" stroke="#1f4fd0" stroke-width="12"/>
+    <circle cx="72" cy="178" r="6" fill="#ffd23f"/><circle cx="128" cy="178" r="6" fill="#ffd23f"/>
+    <circle cx="52" cy="100" r="9" fill="#f6c9a0"/><circle cx="148" cy="100" r="9" fill="#f6c9a0"/>
+    <ellipse cx="100" cy="98" rx="48" ry="50" fill="#f6d2b3"/>
+    <path d="M52 92 Q48 100 56 112 Q56 98 62 92Z M148 92 Q152 100 144 112 Q144 98 138 92Z" fill="#4a2a14"/>
+    <circle cx="100" cy="108" r="11" fill="#f0b48a"/>
+    <g transform="translate(100,98)">${face(m)}</g>
+    <path d="M64 120 Q82 106 100 116 Q118 106 136 120 Q118 128 100 122 Q82 128 64 120Z" fill="#4a2a14"/>
+    <path d="M50 86 Q50 34 100 32 Q150 34 150 86 Q124 74 100 74 Q76 74 50 86Z" fill="${cap}"/>
+    <path d="M58 84 Q100 66 142 84 Q142 94 100 90 Q58 94 58 84Z" fill="${capDark}"/>
+    <circle cx="100" cy="54" r="15" fill="#fff"/><text x="100" y="61" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="20" fill="${cap}">${letter}</text>
+  </svg>`;
+}
+const plumberLines = n => ({
+  happy:[n+" is happy!","Everything is fine."], meh:[n+" is unsure","Conditions are so-so."],
+  sad:[n+" is freezing","Please warm me up."], thirsty:[n+" is thirsty","Soil is dry. Water, please."], wet:[n+" is soaked!","Far too much water."] });
+
+/* simple flower pot used by several buddies */
+const pot = (c1 = "#d9825b", c2 = "#c76f48") =>
+  `<path d="M62 152 L138 152 L130 192 L70 192 Z" fill="${c1}"/><rect x="56" y="143" width="88" height="13" rx="6" fill="${c2}"/>`;
+
+const CHARS = {
+  plant:{
+    name:"Plant",
+    svg(m){
+      const d = droop(m), g = m==="thirsty" ? "#b9c96a" : "#68d27f";
+      return `<svg viewBox="0 0 200 200">
+        <path d="M62 152 L138 152 L130 192 L70 192 Z" fill="#d9825b"/><rect x="56" y="143" width="88" height="13" rx="6" fill="#c76f48"/>
+        ${leaf(88,66,-d,g)}${leaf(112,66,d,g)}
+        <circle cx="100" cy="104" r="50" fill="${m==="thirsty"?"#a6dc86":"#8fe3a0"}"/>
+        <g transform="translate(100,100)">${face(m)}</g></svg>`;
+    },
+    lines:{
+      happy:["Happy plant","Everything looks good."], meh:["Not perfect","Something is a little off."],
+      sad:["I am cold","Move me somewhere warmer."], thirsty:["I am thirsty","Soil is dry. Please water me."], wet:["Too much water","Let the soil dry out a bit."] }
+  },
+  merz:{
+    name:"Friedrich",
+    svg(m){
+      const hair = "#ebe8e2";
+      return `<svg viewBox="0 0 200 200">
+        <path d="M34 200 Q34 150 100 150 Q166 150 166 200Z" fill="#1c2640"/>
+        <path d="M80 150 L100 190 L120 150Z" fill="#fff"/>
+        <path d="M62 156 L96 200 L78 200 L50 172Z M138 156 L104 200 L122 200 L150 172Z" fill="#121a2e"/>
+        <path d="M95 160 H105 L109 192 L100 200 L91 192Z" fill="#17306e"/><path d="M95 172l12 -6M94 182l14 -7" stroke="#7f9be6" stroke-width="2.5"/>
+        <g transform="translate(64,176)"><rect width="13" height="4" fill="#111"/><rect y="4" width="13" height="4" fill="#d41f1f"/><rect y="8" width="13" height="4" fill="#ffc400"/></g>
+        <rect x="88" y="136" width="24" height="18" rx="6" fill="#f2c6a3"/>
+        <circle cx="54" cy="98" r="9" fill="#f2c6a3"/><circle cx="146" cy="98" r="9" fill="#f2c6a3"/>
+        <ellipse cx="100" cy="94" rx="47" ry="52" fill="#f6d2b3"/>
+        <path d="M53 88 Q50 36 100 34 Q150 36 147 88 Q142 62 118 56 Q100 52 82 56 Q58 62 53 88Z" fill="${hair}" stroke="#cdc8bd" stroke-width="2.5" stroke-linejoin="round"/>
+        <g transform="translate(100,98)">${face(m,{cheek:"#f29a9a"})}</g>
+        ${m==="happy"||m==="meh"||m==="wet" ? `<path d="M64 80 Q78 72 92 80 M108 80 Q122 72 136 80" stroke="#d6d1c6" stroke-width="6" fill="none" stroke-linecap="round"/>` : ""}</svg>`;
+    },
+    lines:{
+      happy:["Friedrich is happy","All is well. Danke!"], meh:["Friedrich is unsure","Conditions are so-so."],
+      sad:["Friedrich is freezing","Please turn the heating up."], thirsty:["Friedrich is thirsty","Soil is dry. Water, bitte!"], wet:["Friedrich is soaked","Far too much water."] }
+  },
+  groot:{
+    name:"Groot",
+    svg(m){
+      const g = m==="thirsty" ? "#b5c96a" : "#6fd16a", d = droop(m);
+      return `<svg viewBox="0 0 200 200">
+        <path d="M44 200 Q44 156 100 156 Q156 156 156 200Z" fill="#7a4b24"/>
+        <path d="M70 176 q10 -8 20 0 M110 184 q10 -8 20 0" stroke="#5a3418" stroke-width="3" fill="none" stroke-linecap="round"/>
+        ${leaf(86,50,-d,g,22)}${leaf(100,46,0,g,26)}${leaf(114,50,d,g,22)}
+        <path d="M50 102 Q50 46 100 46 Q150 46 150 102 Q150 152 100 154 Q50 152 50 102Z" fill="#a06a35"/>
+        <path d="M62 70 q8 6 4 14 M138 66 q-8 8 -3 16 M64 128 q8 -4 12 4 M132 130 q-8 -2 -10 6" stroke="#6b4120" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <g transform="translate(100,102) scale(.95)">${face(m,{eye:"#141414",cheek:"#f0a050"})}</g></svg>`;
+    },
+    lines:{
+      happy:["I am Groot!","(Everything is fine.)"], meh:["I am Groot.","(Conditions are so-so.)"],
+      sad:["I am Groot...","(It is cold. Please warm me.)"], thirsty:["I am Groot?","(Soil is dry. Water, please.)"], wet:["I AM GROOT!","(Far too much water.)"] }
+  },
+  mario:{
+    name:"Mario",
+    svg(m){ return plumber(m,"#e52521","#b81a17","#e52521","M"); },
+    lines:{
+      happy:["It's-a me, Mario!","Everything is fine."], meh:["Okey-dokey?","Conditions are so-so."],
+      sad:["Brrr, it's-a cold!","Please warm me up."], thirsty:["Mamma mia! Thirsty!","Soil is dry. Water, please."], wet:["Mamma mia! So wet!","Far too much water."] }
+  },
+  luigi:{
+    name:"Luigi",
+    svg(m){ return plumber(m,"#2ea84a","#217c36","#2ea84a","L"); },
+    lines:plumberLines("Luigi")
+  },
+  bowser:{
+    name:"Bowser",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <path d="M26 200 Q26 150 100 150 Q174 150 174 200Z" fill="#3f9e3f"/>
+        <path d="M40 176l10 -26 10 26ZM70 186l10 -30 10 30ZM110 186l10 -30 10 30ZM140 176l10 -26 10 26Z" fill="#fff" stroke="#bbb" stroke-width="2"/>
+        <path d="M58 150 Q100 170 142 150 L142 140 Q100 158 58 140Z" fill="#555"/>
+        <path d="M58 52 L44 14 L76 40Z M142 52 L156 14 L124 40Z" fill="#fff" stroke="#bbb" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="52" cy="96" r="10" fill="#3f9e3f"/><circle cx="148" cy="96" r="10" fill="#3f9e3f"/>
+        <ellipse cx="100" cy="96" rx="52" ry="48" fill="#f2c14e"/>
+        <path d="M54 66 Q70 20 100 40 Q130 20 146 66 Q124 48 100 56 Q76 48 54 66Z" fill="#e8501e"/>
+        <path d="M70 70 L96 78 M130 70 L104 78" stroke="#a63a14" stroke-width="7" stroke-linecap="round"/>
+        <g transform="translate(100,98)">${face(m)}</g>
+        <path d="M86 118 l5 12 l5 -12 M104 118 l5 12 l5 -12" fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round" ${m==="thirsty"||m==="wet"||m==="sad"?'display="none"':''}/>
+      </svg>`;
+    },
+    lines:plumberLines("Bowser")
+  },
+  greta:{
+    name:"Greta",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <path d="M34 200 Q34 150 100 150 Q166 150 166 200Z" fill="#ffd23f"/><path d="M78 152 Q100 176 122 152" fill="none" stroke="#d9a900" stroke-width="5"/>
+        <path d="M100 160V200" stroke="#d9a900" stroke-width="4"/>
+        <rect x="88" y="134" width="24" height="20" rx="8" fill="#f2c6a3"/>
+        <ellipse cx="100" cy="94" rx="46" ry="50" fill="#f6d2b3"/>
+        <path d="M52 100 Q42 60 70 40 Q100 24 130 40 Q158 60 148 100 Q148 72 130 62 Q100 54 70 62 Q52 74 52 100Z" fill="#b78a52"/>
+        <path d="M100 56 Q84 60 64 78" stroke="#9a6f3c" stroke-width="3" fill="none"/>
+        <path d="M52 96 Q46 130 60 150 Q58 120 62 96Z" fill="#b78a52"/>
+        <g transform="rotate(-8 140 150)"><ellipse cx="142" cy="130" rx="11" ry="15" fill="#b78a52"/><ellipse cx="142" cy="154" rx="10" ry="14" fill="#a57a46"/><ellipse cx="142" cy="177" rx="9" ry="13" fill="#b78a52"/><rect x="130" y="144" width="24" height="8" rx="4" fill="#ff6b9a"/></g>
+        <g transform="translate(100,98)">${face(m)}</g>
+      </svg>`;
+    },
+    lines:{
+      happy:["Greta is happy","Fridays for future: all good."], meh:["Greta is unsure","Conditions are so-so. Check the data."],
+      sad:["Greta is cold","Warm it up, but with renewables."], thirsty:["Greta is thirsty","Dry soil. Save water, but water the plant!"], wet:["Greta is soaked","Heavy rain. Protect the climate!"] }
+  },
+  phineas:{
+    name:"Phineas",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <path d="M34 200 Q34 154 100 154 Q166 154 166 200Z" fill="#fff" stroke="#d9d9d9" stroke-width="3"/><path d="M36 180 H164" stroke="#f0562a" stroke-width="12"/>
+        <rect x="88" y="140" width="24" height="18" rx="6" fill="#f6cfa8"/>
+        <circle cx="56" cy="116" r="9" fill="#f6cfa8"/><circle cx="144" cy="116" r="9" fill="#f6cfa8"/>
+        <path d="M100 30 Q152 110 150 138 Q100 170 50 138 Q48 110 100 30Z" fill="#f9d9b8"/>
+        <path d="M100 14 L132 72 Q100 58 68 72Z" fill="#e8601c"/>
+        <g transform="translate(100,112) scale(.88)">${face(m,{cheek:"#ff9f8f"})}</g></svg>`;
+    },
+    lines:{
+      happy:["Ferb, ich weiß, was wir heute machen!","Alles bestens."], meh:["Hm, Ferb?","Die Lage ist so lala."],
+      sad:["Brr, Ferb, es ist kalt!","Wir bauen eine Heizung."], thirsty:["Ferb, ich bin durstig!","Die Erde ist trocken. Wasser bitte."], wet:["Wow, Ferb, so nass!","Wir bauen eine Wasserrutsche."] }
+  },
+  ferb:{
+    name:"Ferb",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <path d="M34 200 Q34 154 100 154 Q166 154 166 200Z" fill="#e8f0ff" stroke="#c5d3ee" stroke-width="3"/><path d="M36 182 H164" stroke="#6fa8ff" stroke-width="10"/>
+        <rect x="88" y="140" width="24" height="18" rx="6" fill="#f6cfa8"/>
+        <circle cx="54" cy="108" r="9" fill="#f6cfa8"/><circle cx="146" cy="108" r="9" fill="#f6cfa8"/>
+        <ellipse cx="100" cy="100" rx="45" ry="54" fill="#f9d9b8"/>
+        <path d="M52 94 Q46 34 100 32 Q154 34 148 94 Q134 62 104 64 Q72 62 52 94Z" fill="#78c850"/>
+        <path d="M100 108 q24 6 20 22 q-14 -2 -20 -10Z" fill="#f0c49a" stroke="#d9a878" stroke-width="2"/>
+        <g transform="translate(100,102) scale(.86)">${face(m,{cheek:"#ff9f8f"})}</g></svg>`;
+    },
+    lines:{
+      happy:["(Ferb sagt nichts.)","Aber er hat es schon gebaut."], meh:["Hm.","(Ferb denkt nach.)"],
+      sad:["(Ferb friert.)","Er baut still einen Ofen."], thirsty:["(Ferb hat Durst.)","Er baut eine Gießkanne."], wet:["(Ferb ist nass.)","Er baut einen Regenschirm."] }
+  },
+  isabella:{
+    name:"Isabella",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <path d="M34 200 Q34 154 100 154 Q166 154 166 200Z" fill="#ff8fb8"/><path d="M80 154 Q100 176 120 154Z" fill="#fff"/>
+        <ellipse cx="100" cy="110" rx="58" ry="66" fill="#1a1a22"/>
+        <rect x="88" y="140" width="24" height="18" rx="6" fill="#f6cfa8"/>
+        <ellipse cx="100" cy="100" rx="44" ry="50" fill="#f9d9b8"/>
+        <path d="M56 84 Q100 46 144 84 Q128 66 100 70 Q72 66 56 84Z" fill="#1a1a22"/>
+        <path d="M100 38 L70 22 L70 54Z M100 38 L130 22 L130 54Z" fill="#ff5c9c"/><circle cx="100" cy="38" r="9" fill="#ff3f86"/>
+        <g transform="translate(100,102) scale(.9)">${face(m,{cheek:"#ff9fb2"})}</g></svg>`;
+    },
+    lines:{
+      happy:["Was macht ihr da?","Alles super, Pfadfinderinnen-Ehrenwort!"], meh:["Hmm, was macht ihr da?","Das Wetter ist so lala."],
+      sad:["Brr, ist das kalt!","Ich hole die Fireside Girls zum Wärmen."], thirsty:["Die Pflanze hat Durst!","Dafür gibt es ein Abzeichen: Gießen!"], wet:["Oh nein, so nass!","Dafür gibt es ein Regenschirm-Abzeichen."] }
+  },
+
+  /* ---------- original Guadalaplant buddies ---------- */
+  cactus:{
+    name:"Spike",
+    svg(m){
+      const g = m==="thirsty" ? "#a9c46a" : "#4fbf73", s = "#2f8a4e";
+      const spines = [[68,68],[132,68],[100,50],[60,132],[140,132],[78,142],[122,142]]
+        .map(([x,y]) => `<path d="M${x-4} ${y}h8M${x} ${y-4}v8" stroke="${s}" stroke-width="2.2" stroke-linecap="round"/>`).join("");
+      return `<svg viewBox="0 0 200 200">
+        <rect x="26" y="70" width="20" height="52" rx="10" fill="${g}"/><rect x="30" y="104" width="38" height="18" rx="9" fill="${g}"/>
+        <rect x="154" y="58" width="20" height="52" rx="10" fill="${g}"/><rect x="132" y="92" width="38" height="18" rx="9" fill="${g}"/>
+        <rect x="54" y="40" width="92" height="114" rx="46" fill="${g}"/>${spines}
+        ${m==="happy" ? `<g transform="translate(100,38)"><circle r="7" cy="-9" fill="#ff6fa5"/><circle r="7" cx="-9" fill="#ff6fa5"/><circle r="7" cx="9" fill="#ff6fa5"/><circle r="7" cy="7" fill="#ff6fa5"/><circle r="5" fill="#ffd23f"/></g>` : ""}
+        ${pot("#e9a45b","#d38b42")}
+        <g transform="translate(100,98)">${face(m)}</g></svg>`;
+    },
+    lines:{
+      happy:["Spike is blooming!","Everything is looking sharp."], meh:["Spike is unsure","Conditions are so-so."],
+      sad:["Spike is freezing","Cacti love warmth. Move me."], thirsty:["Even I am thirsty","For a cactus, that is serious. Water, please."], wet:["Way too wet!","Cacti hate soggy soil."] }
+  },
+  sunflower:{
+    name:"Sunny",
+    svg(m){
+      const pet = m==="thirsty" ? "#e8d27a" : "#ffc928";
+      let petals = "";
+      for (let i = 0; i < 14; i++) petals += `<ellipse cx="100" cy="34" rx="11" ry="18" fill="${pet}" stroke="#e6a800" stroke-width="2" transform="rotate(${(i*360/14).toFixed(1)} 100 84)"/>`;
+      return `<svg viewBox="0 0 200 200">
+        ${petals}${pot()}
+        <circle cx="100" cy="84" r="40" fill="#9b5f2a"/><circle cx="100" cy="84" r="34" fill="none" stroke="#7a4518" stroke-width="3" stroke-dasharray="2 6"/>
+        <g transform="translate(100,82) scale(.95)">${face(m,{eye:"#1a0f06",cheek:"#ff9f6a"})}</g></svg>`;
+    },
+    lines:{
+      happy:["Sunny is shining!","Light, water, warmth: perfect."], meh:["Sunny is so-so","Something is a little off."],
+      sad:["Sunny is shivering","Sunflowers need warmth."], thirsty:["Sunny is wilting","Soil is dry. Water, please!"], wet:["Sunny is drowning","Too much water for me."] }
+  },
+  cat:{
+    name:"Miso",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <path d="M40 200 Q40 154 100 154 Q160 154 160 200Z" fill="#f0a347"/><path d="M80 200 Q80 172 100 172 Q120 172 120 200Z" fill="#fff3e2"/>
+        <path d="M50 80 L56 28 L90 58Z M150 80 L144 28 L110 58Z" fill="#f0a347"/><path d="M60 66 L62 42 L80 58Z M140 66 L138 42 L120 58Z" fill="#ffb7c5"/>
+        <ellipse cx="100" cy="104" rx="56" ry="50" fill="#f6b25a"/>
+        <path d="M86 60 l4 14 M100 56 v16 M114 60 l-4 14" stroke="#d98a2b" stroke-width="5" stroke-linecap="round"/>
+        <g transform="translate(100,100)">${face(m)}</g>
+        <path d="M42 110 H68 M44 122 L68 117 M158 110 H132 M156 122 L132 117" stroke="#7a4a1a" stroke-width="2" stroke-linecap="round"/>
+        <path d="M95 111 h10 l-5 6z" fill="#ff7f9a"/></svg>`;
+    },
+    lines:{
+      happy:["Miso purrs","All good. Time for a nap."], meh:["Miso is grumpy","Conditions are so-so."],
+      sad:["Miso is cold","Find me a warm sunny spot."], thirsty:["Miso meows: water!","Soil is dry. Fill the pot, please."], wet:["Miso hates water!","Way too wet in here."] }
+  },
+  frog:{
+    name:"Hops",
+    svg(m){
+      const g = "#6fcf5a";
+      return `<svg viewBox="0 0 200 200">
+        <ellipse cx="100" cy="186" rx="64" ry="32" fill="#5fb54a"/><ellipse cx="100" cy="190" rx="38" ry="20" fill="#d9f2b0"/>
+        <circle cx="78" cy="64" r="22" fill="${g}"/><circle cx="122" cy="64" r="22" fill="${g}"/>
+        <ellipse cx="100" cy="104" rx="66" ry="46" fill="${g}"/>
+        <circle cx="62" cy="122" r="5" fill="#5aa848"/><circle cx="142" cy="118" r="6" fill="#5aa848"/><circle cx="132" cy="134" r="4" fill="#5aa848"/>
+        <g transform="translate(100,68)">${face(m,{cheek:"#ff8fa3"})}</g></svg>`;
+    },
+    lines:{
+      happy:["Hops is hopping!","Ribbit! All is fine."], meh:["Hops croaks quietly","Conditions are so-so."],
+      sad:["Hops is freezing","Frogs need warmth too."], thirsty:["Hops is drying out!","Water, now! Ribbit."], wet:["Hops loves it...","...but your plant does not. Too wet."] }
+  },
+  robot:{
+    name:"Bolt",
+    svg(m){
+      const led = { happy:"#3ee07a", meh:"#ffc928", sad:"#6aaaff", thirsty:"#ff5a4e", wet:"#6aaaff" }[m];
+      return `<svg viewBox="0 0 200 200">
+        <rect x="48" y="156" width="104" height="50" rx="14" fill="#8a9bb0"/><rect x="82" y="170" width="36" height="16" rx="4" fill="#5d6b7d"/>
+        <circle cx="91" cy="178" r="3.5" fill="${led}"/><circle cx="109" cy="178" r="3.5" fill="#fff"/>
+        <rect x="92" y="140" width="16" height="18" fill="#6d7c8f"/>
+        <path d="M100 48 V26" stroke="#6d7c8f" stroke-width="5"/><circle cx="100" cy="20" r="9" fill="${led}"/>
+        <rect x="34" y="84" width="16" height="34" rx="6" fill="#6d7c8f"/><rect x="150" y="84" width="16" height="34" rx="6" fill="#6d7c8f"/>
+        <rect x="46" y="46" width="108" height="98" rx="24" fill="#b7c4d4"/>
+        <rect x="58" y="60" width="84" height="72" rx="16" fill="#eef3f8"/>
+        <circle cx="54" cy="54" r="3" fill="#8a9bb0"/><circle cx="146" cy="54" r="3" fill="#8a9bb0"/>
+        <g transform="translate(100,90) scale(.85)">${face(m,{eye:"#1d2b40"})}</g></svg>`;
+    },
+    lines:{
+      happy:["BEEP BOOP. HAPPY.","All sensors in range."], meh:["PROCESSING...","Conditions are suboptimal."],
+      sad:["ERROR: TOO COLD","Please raise the temperature."], thirsty:["LOW MOISTURE ALERT","Water required. Beep."], wet:["WARNING: FLOOD","Moisture overflow detected."] }
+  },
+  ghost:{
+    name:"Boo",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <ellipse cx="100" cy="194" rx="46" ry="6" fill="#00000018"/>
+        <path d="M44 180 V96 Q44 34 100 34 Q156 34 156 96 V180 l-14 -12 -14 12 -14 -12 -14 12 -14 -12 -14 12 -14 -12Z" fill="#f7f8ff" stroke="#c9cde6" stroke-width="3" stroke-linejoin="round"/>
+        <g transform="translate(100,98)">${face(m,{cheek:"#ffb3c7"})}</g></svg>`;
+    },
+    lines:{
+      happy:["Boo is happy!","Spooky good conditions."], meh:["Boo is uneasy","Something feels off."],
+      sad:["Boo is chilled","Even ghosts get cold. Warm it up."], thirsty:["Boo is fading away","Soil is dry. Water, please."], wet:["Boo is soggy","Too much water. Boo!"] }
+  },
+  mushroom:{
+    name:"Shroomy",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <path d="M58 94 H142 V166 Q142 188 100 188 Q58 188 58 166Z" fill="#f6e7cf"/>
+        <path d="M22 100 Q22 24 100 24 Q178 24 178 100 Q178 110 100 110 Q22 110 22 100Z" fill="${m==="thirsty" ? "#c98a7a" : "#e64a3c"}"/>
+        <circle cx="60" cy="72" r="10" fill="#fff"/><circle cx="100" cy="48" r="12" fill="#fff"/><circle cx="142" cy="70" r="11" fill="#fff"/><circle cx="82" cy="92" r="6" fill="#fff"/><circle cx="122" cy="94" r="6" fill="#fff"/>
+        <g transform="translate(100,138) scale(.88)">${face(m,{cheek:"#ff9f8f"})}</g></svg>`;
+    },
+    lines:{
+      happy:["Shroomy is thriving","Cosy and just right."], meh:["Shroomy is meh","Conditions are so-so."],
+      sad:["Shroomy is chilly","Please warm me up."], thirsty:["Shroomy is shrivelling","Soil is dry. Water, please."], wet:["Even for a mushroom...","...this is too wet."] }
+  },
+  bee:{
+    name:"Buzzy",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <ellipse cx="44" cy="140" rx="30" ry="18" fill="#e6f4ff" stroke="#a9cbe6" stroke-width="2" transform="rotate(-30 44 140)"/>
+        <ellipse cx="156" cy="140" rx="30" ry="18" fill="#e6f4ff" stroke="#a9cbe6" stroke-width="2" transform="rotate(30 156 140)"/>
+        <ellipse cx="100" cy="190" rx="58" ry="40" fill="#ffd23f"/>
+        <path d="M46 176 Q100 160 154 176 L157 188 Q100 172 43 188Z M43 198 Q100 182 157 198 L157 206 H43Z" fill="#2a2a2a"/>
+        <path d="M84 56 Q76 32 62 26 M116 56 Q124 32 138 26" stroke="#2a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="62" cy="26" r="7" fill="#2a2a2a"/><circle cx="138" cy="26" r="7" fill="#2a2a2a"/>
+        <circle cx="100" cy="102" r="52" fill="#ffd23f"/>
+        <g transform="translate(100,100)">${face(m,{cheek:"#ff9f6a"})}</g></svg>`;
+    },
+    lines:{
+      happy:["Buzzy is buzzing!","Bee-autiful conditions."], meh:["Buzzy hums quietly","Conditions are so-so."],
+      sad:["Buzzy is cold","Bees need warmth. Please heat up."], thirsty:["Buzzy needs water","Soil is dry. Water, please."], wet:["Buzzy is soaked","Wings too wet to fly!"] }
+  },
+  penguin:{
+    name:"Penny",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <ellipse cx="100" cy="130" rx="66" ry="82" fill="#22303f"/>
+        <ellipse cx="100" cy="112" rx="48" ry="52" fill="#fff"/>
+        <path d="M56 154 Q100 174 144 154 V166 Q100 186 56 166Z" fill="#e64a3c"/><path d="M126 164 l8 30 h14 l-8 -32Z" fill="#c63a2d"/>
+        <g transform="translate(100,102)">${face(m,{cheek:"#ffb3c7"})}</g></svg>`;
+    },
+    lines:{
+      happy:["Penny is chill","In a good way. All fine."], meh:["Penny shrugs","Conditions are so-so."],
+      sad:["Too cold even for Penny","...and that says something."], thirsty:["Penny is thirsty","Soil is dry. Water, please."], wet:["Penny loves water...","...but the plant does not. Too wet."] }
+  },
+  alien:{
+    name:"Zorp",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <path d="M34 200 Q34 154 100 154 Q166 154 166 200Z" fill="#8a5cf0"/><circle cx="100" cy="182" r="8" fill="#ffd23f"/>
+        <path d="M78 50 L62 20 M122 50 L138 20" stroke="#5fcf8a" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="62" cy="18" r="8" fill="#ff6fd8"/><circle cx="138" cy="18" r="8" fill="#ff6fd8"/>
+        <path d="M100 40 Q162 40 158 100 Q152 150 100 154 Q48 150 42 100 Q38 40 100 40Z" fill="#7ee3a0"/>
+        <g transform="translate(100,98)">${face(m,{eye:"#111",cheek:"#c38bff"})}</g></svg>`;
+    },
+    lines:{
+      happy:["Zorp approves","Earth plant status: optimal."], meh:["Zorp is confused","Earth conditions: so-so."],
+      sad:["Zorp is freezing","This planet is too cold."], thirsty:["Zorp detects drought","Please add H2O."], wet:["Zorp is flooded","Too much H2O."] }
+  },
+  dino:{
+    name:"Rex",
+    svg(m){
+      const g = "#5cc46a";
+      return `<svg viewBox="0 0 200 200">
+        <path d="M34 200 Q34 152 100 152 Q166 152 166 200Z" fill="${g}"/><path d="M70 200 Q70 170 100 170 Q130 170 130 200Z" fill="#d8f5b8"/>
+        <path d="M62 170 q-12 6 -6 16 M138 170 q12 6 6 16" stroke="#4aa858" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <path d="M58 70 l10 -26 10 22 10 -30 10 26 10 -30 10 26 10 -26 14 32Z" fill="#ff8a3d" stroke="#e06a1d" stroke-width="2" stroke-linejoin="round"/>
+        <ellipse cx="100" cy="104" rx="58" ry="52" fill="${g}"/>
+        <circle cx="66" cy="70" r="4" fill="#4aa858"/><circle cx="138" cy="74" r="5" fill="#4aa858"/>
+        <g transform="translate(100,102)">${face(m)}</g></svg>`;
+    },
+    lines:{
+      happy:["Rex is roaring happy!","RAWR! All good."], meh:["Rex is grumpy","Conditions are so-so."],
+      sad:["Rex is freezing","Remember the ice age? Warm up!"], thirsty:["Rex is parched","Dry soil. Water, please!"], wet:["Rex is swamped","Too much water. RAWR."] }
+  },
+  avocado:{
+    name:"Avo",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <path d="M100 20 Q140 20 148 92 Q164 150 142 176 Q124 196 100 196 Q76 196 58 176 Q36 150 52 92 Q60 20 100 20Z" fill="#3f7d2c"/>
+        <path d="M100 30 Q131 30 138 94 Q152 148 133 170 Q118 186 100 186 Q82 186 67 170 Q48 148 62 94 Q69 30 100 30Z" fill="${m==="thirsty" ? "#c9d58a" : "#d6e98a"}"/>
+        <circle cx="100" cy="152" r="24" fill="#8a5a2b"/><circle cx="92" cy="144" r="6" fill="#a87442"/>
+        <g transform="translate(100,92) scale(.8)">${face(m)}</g></svg>`;
+    },
+    lines:{
+      happy:["Avo is ripe for life","Everything is perfect."], meh:["Avo is not ripe yet","Conditions are so-so."],
+      sad:["Avo is chilled","Too cold. Avocados like warmth."], thirsty:["Avo is drying out","Soil is dry. Water, please."], wet:["Avo is going mushy","Way too much water."] }
+  },
+  tomato:{
+    name:"Tomi",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <circle cx="100" cy="114" r="64" fill="${m==="thirsty" ? "#d9715f" : "#ef4b3c"}"/>
+        <ellipse cx="70" cy="86" rx="14" ry="8" fill="#fff" opacity=".35" transform="rotate(-35 70 86)"/>
+        <path d="M100 50 V30" stroke="#3fa04a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M100 50 l-26 -8 16 14 -18 10 24 -4 4 14 4 -14 24 4 -18 -10 16 -14Z" fill="#3fa04a" stroke-linejoin="round"/>
+        <g transform="translate(100,116)">${face(m)}</g></svg>`;
+    },
+    lines:{
+      happy:["Tomi is ripe and happy","Everything is fine."], meh:["Tomi is meh","Conditions are so-so."],
+      sad:["Tomi is cold","Tomatoes need warmth."], thirsty:["Tomi is wrinkling!","Soil is dry. Water, please."], wet:["Tomi might burst!","Too much water."] }
+  },
+  owl:{
+    name:"Hoot",
+    svg(m){
+      return `<svg viewBox="0 0 200 200">
+        <path d="M38 204 Q28 120 56 68 L48 28 L82 54 Q100 46 118 54 L152 28 L144 68 Q172 120 162 204Z" fill="#9a6b42"/>
+        <ellipse cx="100" cy="176" rx="42" ry="34" fill="#e8d2b0"/>
+        <path d="M84 164 l6 6 6 -6 M104 164 l6 6 6 -6 M94 182 l6 6 6 -6" stroke="#b89468" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="78" cy="100" r="23" fill="#f4e6cf"/><circle cx="122" cy="100" r="23" fill="#f4e6cf"/>
+        <g transform="translate(100,100)">${face(m,{cheek:"#f0a080"})}</g></svg>`;
+    },
+    lines:{
+      happy:["Hoot is wise and happy","Whoo! All good."], meh:["Hoot ponders","Conditions are so-so."],
+      sad:["Hoot is ruffled","Too cold. Please warm up."], thirsty:["Hoot hoots: water!","Soil is dry. Water, please."], wet:["Hoot is drenched","Too much water. Whoo."] }
+  }
+};
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+let current = store.get("gp-char") || "plant";
+if (!CHARS[current]) current = "plant";
+
+/* optional pictures: images/<char>-<mood>.png */
+const haveImg = new Set();
+for (const c in CHARS) for (const m of MOODS){
+  const im = new Image(); im.onload = () => { haveImg.add(c+"-"+m); lastKey = ""; render(); }; im.src = `images/${c}-${m}.png`;
+}
+const art = (c,m) => haveImg.has(c+"-"+m) ? `<img alt="" src="images/${c}-${m}.png">` : CHARS[c].svg(m);
+
+/* ================= UI helpers ================= */
+const $ = id => document.getElementById(id);
+const buzz = (ms = 8) => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
+const ICON = {
+  moisture:`<path d="M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3z"/>`,
+  temp:`<path d="M10 14.8V5a2 2 0 1 1 4 0v9.8a4 4 0 1 1-4 0z"/><path d="M12 9v6"/>`,
+  hum:`<path d="M7 3.5c2 2.6 3.5 4.7 3.5 6.5a3.5 3.5 0 0 1-7 0c0-1.8 1.5-3.9 3.5-6.5z"/><path d="M16.5 10c2.4 3 4 5.4 4 7.5a4 4 0 0 1-8 0c0-2.1 1.6-4.5 4-7.5z"/>`,
+  sun:`<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`,
+  batt:`<rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 11v2M6 10.5v3"/>`,
+  home:`<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>`,
+  chart:`<path d="M3 20h18M6 16v-4M11 16V7M16 16v-6M21 16V4"/>`,
+  smile:`<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>`,
+  bt:`<path d="m7 7 10 10-5 4V3l5 4L7 17"/>`,
+  check:`<path d="m5 12.5 4.5 4.5L19 7.5"/>`,
+  alert:`<path d="M10.3 4.2 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>`,
+  leaf:`<path d="M5 20c0-9 6-15 15-15 0 9-5.5 15-14 15"/><path d="M5 20l8.5-8.5"/>`,
+  snow:`<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/>`,
+  download:`<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>`,
+  trash:`<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>`,
+  left:`<path d="m15 18-6-6 6-6"/>`, right:`<path d="m9 18 6-6-6-6"/>`
+};
+const svgI = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+document.querySelectorAll("[data-i]").forEach(el => el.innerHTML = svgI(ICON[el.dataset.i]));
+$("prevMood").innerHTML = svgI(ICON.left); $("nextMood").innerHTML = svgI(ICON.right);
+$("waterIc").innerHTML = svgI(ICON.moisture); $("btIc").innerHTML = svgI(ICON.bt);
+$("alertIc").innerHTML = svgI(ICON.alert); $("logChev").innerHTML = svgI(ICON.right);
+$("btnWater").innerHTML = svgI(ICON.check) + "Watered";
+$("btnCsv").innerHTML = svgI(ICON.download) + "Export readings (CSV)";
+$("btnClear").innerHTML = svgI(ICON.trash) + "Delete saved readings";
+
+let toastT;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ================= Plant profiles: set the healthy ranges ================= */
+const PROFILES = {
+  house:   { name:"Houseplant",          hint:"Pothos, ficus, most plants", moisture:[30,70], temp:[12,30], hum:[35,65] },
+  tropical:{ name:"Tropical",            hint:"Monstera, calathea, philodendron", moisture:[40,75], temp:[18,30], hum:[50,80] },
+  cactus:  { name:"Cactus & succulents", hint:"Likes it dry and bright", moisture:[10,40], temp:[10,35], hum:[20,50] },
+  fern:    { name:"Fern",                hint:"Moist soil, some shade", moisture:[50,85], temp:[15,26], hum:[50,80] },
+  herbs:   { name:"Herbs",               hint:"Basil, mint, parsley", moisture:[40,75], temp:[15,30], hum:[35,65] },
+  shade:   { name:"Low-light plant",     hint:"Peace lily, ivy", moisture:[35,70], temp:[16,28], hum:[35,65] }
+};
+let profile = store.get("gp-profile") || "house";
+if (!PROFILES[profile]) profile = "house";
+function applyProfile(){
+  const p = PROFILES[profile];
+  for (const k of ["moisture","temp","hum"]){ CFG[k].dry = p[k][0]; CFG[k].wet = p[k][1]; }
+  $("eyebrow").textContent = "Guadalaplant · " + p.name;
+}
+const rangeTxt = p => `Soil ${p.moisture[0]}–${p.moisture[1]} % · ${p.temp[0]}–${p.temp[1]} °C · Air ${p.hum[0]}–${p.hum[1]} %`;
+function profiles(){
+  $("profiles").innerHTML = Object.entries(PROFILES).map(([id,p]) =>
+    `<button class="prof ${id===profile?"on":""}" data-p="${id}" aria-pressed="${id===profile}"><span><b>${p.name}</b><small>${p.hint}</small><small class="rg">${rangeTxt(p)}</small></span><span class="rd"></span></button>`).join("");
+  document.querySelectorAll("#profiles .prof").forEach(b => b.onclick = () => {
+    if (b.dataset.p === profile) return;
+    profile = b.dataset.p; store.set("gp-profile", profile); applyProfile(); buzz(12);
+    document.querySelectorAll("#profiles .prof").forEach(x => { const on = x.dataset.p === profile; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+    lastKey = ""; toast(`Plant type: ${PROFILES[profile].name}`); render();
+  });
+}
+applyProfile();
+
+/* ================= Demo data ================= */
+/* demo targets follow the chosen plant type, so "All good" is good for a cactus too */
+function targetFor(s){
+  const mid = k => (CFG[k].dry + CFG[k].wet)/2;
+  const ok = { moisture:mid("moisture"), temp:mid("temp"), hum:mid("hum") };
+  if (s==="dry")  return { ...ok, moisture:Math.max(3, CFG.moisture.dry - 14), temp:ok.temp + 2 };
+  if (s==="wet")  return { ...ok, moisture:Math.min(97, CFG.moisture.wet + 14) };
+  if (s==="cold") return { ...ok, temp:Math.max(1, CFG.temp.dry - 5), hum:Math.max(10, CFG.hum.dry - 10) };
+  return ok;
+}
+const last = () => ({ moisture:data.moisture.at(-1), temp:data.temp.at(-1), hum:data.hum.at(-1) });
+/* sceneTarget: when this page sits in the phone of home3d.html, the home scene (weather, sun, lamp, heating pad, water) sets the values */
+let sceneTarget = null, sceneOff = false;
+function demoStep(){
+  const t = sceneTarget || targetFor(scenario), cur = last(), next = {};
+  for (const k in t){
+    const c = cur[k] ?? t[k], span = CFG[k].max - CFG[k].min;
+    next[k] = Math.min(CFG[k].max, Math.max(CFG[k].min, c + (t[k]-c)*0.3 + (Math.random()-0.5)*span*(sceneTarget?0.01:0.04)));
+  }
+  push(next);
+}
+function push(v){
+  for (const k in CFG) if (v[k] != null){ data[k].push(v[k]); if (data[k].length>HIST) data[k].shift(); }
+  render();
+}
+/* Arduino line format: m=42;t=21.5;h=45\n   (m = soil moisture %, t = air temperature °C, h = air humidity %) */
+function parseLine(line){
+  /* Also accepts the plain DHT22 test sketch: "Humidity: 45.6%  |  Temperature: 23.1 °C" (no soil moisture in that one) */
+  const lg = line.match(/Humidity:\s*(-?\d+(?:\.\d+)?).*Temperature:\s*(-?\d+(?:\.\d+)?)/i);
+  if (lg){ const out = { hum: parseFloat(lg[1]), temp: parseFloat(lg[2]) }; logReading(out); push(out); return; }
+  const o = {}; line.trim().split(";").forEach(p => { const [k,v] = p.split("="); o[(k||"").trim()] = parseFloat(v); });
+  const out = {};
+  if (!isNaN(o.m)) out.moisture = o.m;
+  if (!isNaN(o.t)) out.temp = o.t;
+  if (!isNaN(o.h)) out.hum = o.h;
+  if (Object.keys(out).length){ logReading(out); push(out); }
+}
+
+/* ================= Saved readings ================= */
+/* Real readings from the pot are kept on this phone: one averaged point per minute, for 7 days.
+   Format in localStorage "gp-log2": [[time, moisture, temp, humidity], ...]                          */
+const DAY = 864e5, KEEP = 7*DAY, BUCKET = 6e4, IDX = { moisture:1, temp:2, hum:3 };
+let rlog = []; try{ rlog = JSON.parse(store.get("gp-log2") || "[]"); }catch(e){ rlog = []; }
+let acc = null, dirty = false;
+function logReading(v){
+  const b = Math.floor(Date.now()/BUCKET)*BUCKET;
+  if (acc && acc.b !== b) flushAcc();
+  if (!acc) acc = { b, s:{ moisture:0, temp:0, hum:0 }, n:{ moisture:0, temp:0, hum:0 } };
+  for (const k in IDX) if (v[k] != null){ acc.s[k] += v[k]; acc.n[k]++; }
+}
+function flushAcc(){
+  if (!acc) return;
+  const avg = k => acc.n[k] ? +(acc.s[k]/acc.n[k]).toFixed(1) : null;
+  rlog.push([acc.b, avg("moisture"), avg("temp"), avg("hum")]); acc = null; dirty = true;
+  const cut = Date.now() - KEEP; while (rlog.length && rlog[0][0] < cut) rlog.shift();
+}
+function saveLog(){ if (!dirty) return; dirty = false; store.set("gp-log2", JSON.stringify(rlog)); dataInfo(); }
+setInterval(() => { if (acc && acc.b < Math.floor(Date.now()/BUCKET)*BUCKET) flushAcc(); saveLog(); }, 20000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden"){ flushAcc(); saveLog(); } });
+
+/* watering events (also drawn as blue lines in the 24 h / 7 day charts) */
+let waterLog = []; try{ waterLog = JSON.parse(store.get("gp-waterlog") || "[]"); }catch(e){ waterLog = []; }
+if (!waterLog.length && +store.get("gp-watered")) waterLog = [+store.get("gp-watered")];
+
+const fmtDate = t => new Date(t).toLocaleString("en-GB", { weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+function dataInfo(){
+  $("logCount").textContent = rlog.length ? `${rlog.length.toLocaleString("en-GB")} minutes of readings saved` : "No readings saved yet";
+  $("logSpan").textContent = rlog.length ? `${fmtDate(rlog[0][0])} to ${fmtDate(rlog.at(-1)[0])}. Kept on this phone for 7 days.`
+                                         : "Connect the pot: its readings are then kept on this phone for 7 days.";
+}
+$("btnCsv").onclick = () => {
+  buzz(); flushAcc(); saveLog();
+  if (!rlog.length){ toast("No saved readings yet. Connect the pot first."); return; }
+  const rows = ["time,soil_moisture_pct,temperature_c,air_humidity_pct", ...rlog.map(r => [new Date(r[0]).toISOString(), r[1] ?? "", r[2] ?? "", r[3] ?? ""].join(","))];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type:"text/csv" }));
+  a.download = `guadalaplant-readings-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast("CSV exported");
+};
+$("btnClear").onclick = () => {
+  if (!rlog.length){ toast("Nothing to delete"); return; }
+  if (!confirm("Delete all saved readings on this phone?")) return;
+  rlog = []; acc = null; store.set("gp-log2", "[]"); dataInfo(); render(); buzz(20); toast("Saved readings deleted");
+};
+
+/* demo history: a simulated week, so the 24 h / 7 day charts show something without a pot */
+const rnd = i => { const x = Math.sin(i*12.9898)*43758.5453; return x - Math.floor(x); };
+function demoHistory(from, to){
+  const pts = [], waters = [], STEP = 15*6e4;
+  const mid = k => (CFG[k].dry + CFG[k].wet)/2, span = CFG.moisture.wet - CFG.moisture.dry, tr = CFG.temp.wet - CFG.temp.dry;
+  const start = Math.floor((to - KEEP)/36e5)*36e5;
+  let m = CFG.moisture.wet - span*0.1;
+  for (let t = start; t <= to; t += STEP){
+    const i = Math.round(t/STEP), d = new Date(t), h = d.getHours() + d.getMinutes()/60;
+    m -= span*0.8*STEP/(3*DAY);                                   // dries out in about 3 days
+    if (m < CFG.moisture.dry + span*0.06){ m = CFG.moisture.wet - span*0.05; waters.push(t); }
+    const temp = mid("temp") + tr*0.18*Math.sin((h-9)/24*2*Math.PI) + (rnd(i)-.5)*0.8;
+    const hum = Math.min(95, Math.max(10, mid("hum") - (temp - mid("temp"))*1.5 + (rnd(i+7)-.5)*6));   // warmer air = drier
+    if (t >= from) pts.push([t, m + (rnd(i+3)-.5)*1.2, temp, hum]);
+  }
+  return { pts, waters:waters.filter(w => w >= from) };
+}
+function binned(points, from, to, nb, idx){
+  const w = (to-from)/nb, s = new Array(nb).fill(0), n = new Array(nb).fill(0);
+  for (const p of points){
+    const v = p[idx]; if (v == null || p[0] < from || p[0] > to) continue;
+    const b = Math.min(nb-1, Math.floor((p[0]-from)/w)); s[b] += v; n[b]++;
+  }
+  return s.map((x,i) => n[i] ? x/n[i] : null);
+}
+
+/* ================= State words ================= */
+const stateOf = (k,v) => v < CFG[k].dry ? "low" : v > CFG[k].wet ? "high" : "ok";
+const WORDS = {
+  moisture:{ low:["Dry","bad"], ok:["Good","ok"], high:["Too wet","warn"] },
+  temp:    { low:["Cold","bad"], ok:["Good","ok"], high:["Hot","warn"] },
+  hum:     { low:["Dry air","warn"], ok:["Good","ok"], high:["Humid","warn"] }
+};
+const fmt = (k,v) => k==="temp" ? v.toFixed(1) : String(Math.round(v));
+
+/* ================= Tiles (Home) ================= */
+const RC = 2*Math.PI*27;
+const TILE_KEYS = ["moisture","temp","hum"];
+function initTiles(){
+  for (const k of TILE_KEYS){
+    $("t-"+k).innerHTML = `<div class="trow"><div class="ring"><svg class="g" viewBox="0 0 64 64"><circle class="trk" cx="32" cy="32" r="27"/><circle class="arc" cx="32" cy="32" r="27" stroke-dasharray="0 ${RC}"/></svg>${svgI(ICON[k])}</div><span class="state"></span></div>
+      <div class="tval"><span class="n">-</span><small></small></div><div class="tlab"></div>`;
+    $("t-"+k).onclick = () => { buzz(); statK = k; store.set("gp-stat", k); go("stats"); };
+  }
+}
+function setTile(k, frac, cls, word, num, unit, label){
+  const t = $("t-"+k);
+  t.querySelector(".ring").className = "ring "+cls;
+  t.querySelector(".arc").setAttribute("stroke-dasharray", `${(Math.max(.03,Math.min(1,frac))*RC).toFixed(1)} ${RC.toFixed(1)}`);
+  const s = t.querySelector(".state"); s.className = "state "+cls; s.textContent = word;
+  t.querySelector(".n").textContent = num; t.querySelector("small").textContent = unit; t.querySelector(".tlab").textContent = label;
+  t.setAttribute("aria-label", `${label}: ${num} ${unit}, ${word}`);
+}
+function tiles(){
+  for (const k of ["moisture","temp","hum"]){
+    const v = data[k].at(-1); if (v == null) continue;
+    const c = CFG[k], [w,cls] = WORDS[k][stateOf(k,v)];
+    setTile(k, (v-c.min)/(c.max-c.min), cls, w, fmt(k,v), c.unit, c.label);
+  }
+}
+
+/* ================= Hero (character) ================= */
+/* Manual test: arrows, swipe, dots or keyboard left/right step through all moods. "Back to live" or a scenario switches back. */
+let forced = null;
+const dryMsg = () => "Water me! Moisture is below "+CFG.moisture.dry+" %.";
+const FORCED_UI = { happy:["ok",""], meh:["warn",""], sad:["bad","It is too cold."], thirsty:["bad",""], wet:["warn",""] };
+function moodNow(){
+  if (forced) return [forced, FORCED_UI[forced][0], forced==="thirsty" ? dryMsg() : FORCED_UI[forced][1]];
+  const m = stateOf("moisture", data.moisture.at(-1)), t = stateOf("temp", data.temp.at(-1)), l = stateOf("hum", data.hum.at(-1));
+  if (m==="low") return ["thirsty","bad",dryMsg()];
+  if (t==="low") return ["sad","bad","It is too cold."];
+  if (m==="high") return ["wet","warn",""];
+  if (t==="high" || l!=="ok") return ["meh","warn",""];
+  return ["happy","ok",""];
+}
+function stepMood(d){
+  const i = forced ? MOODS.indexOf(forced) : MOODS.indexOf(moodNow()[0]);
+  forced = MOODS[(i + d + MOODS.length) % MOODS.length];
+  buzz(); render();
+}
+$("prevMood").onclick = () => stepMood(-1);
+$("nextMood").onclick = () => stepMood(1);
+$("btnLive").onclick = () => { buzz(); forced = null; render(); };
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key==="ArrowLeft") stepMood(-1); if (e.key==="ArrowRight") stepMood(1);
+});
+/* swipe on the character */
+let sx = null, sy = null;
+$("stage").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
+$("stage").addEventListener("touchend", e => {
+  if (sx == null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) stepMood(dx < 0 ? 1 : -1);
+});
+$("dots").innerHTML = MOODS.map(m => `<button data-m="${m}" aria-label="Show mood ${m}"></button>`).join("");
+$("dots").querySelectorAll("button").forEach(b => b.onclick = () => { buzz(); forced = b.dataset.m; render(); });
+
+const PILL = { ok:["Healthy", ICON.check], warn:["Check conditions", ICON.alert], bad:["Needs care", ICON.alert] };
+let lastKey = "", lastPill = "";
+function hero(){
+  const [mood, cls, alert] = moodNow(), key = current+"-"+mood;
+  $("hero").className = "hero "+cls;
+  if (key !== lastKey){
+    lastKey = key;
+    const a = $("art"), anim = mood==="happy" ? "bob" : mood==="sad" ? "shake" : mood==="meh" ? "sway" : "";
+    a.innerHTML = art(current, mood); a.className = anim;
+    const st = $("stage"); st.classList.remove("pop"); void st.offsetWidth; st.classList.add("pop");
+    const [t,p] = CHARS[current].lines[mood];
+    $("heroTitle").textContent = t;
+    $("heroText").textContent = p;
+    /* when shown inside the 3D scene (home3d.html), tell it what the character looks like */
+    if (window.parent !== window) parent.postMessage({ gp:true, ch:current, art:art(current,mood), title:t, anim }, "*");
+  }
+  if (cls !== lastPill){
+    lastPill = cls;
+    const [pt, pi] = PILL[cls]; $("pill").className = "pill state "+cls; $("pill").innerHTML = svgI(pi) + pt;
+  }
+  $("dots").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === mood));
+  $("testbar").classList.toggle("show", !!forced);
+  $("testTx").textContent = forced ? "Test mode" : "";
+  $("alertTx").textContent = alert; $("alert").classList.toggle("show", !!alert);
+}
+
+/* ================= History ================= */
+let statK = store.get("gp-stat") || "moisture";
+if (!CFG[statK]) statK = "moisture";
+let range = store.get("gp-range") || "live";
+if (!["live","day","week"].includes(range)) range = "live";
+const STAT_KEYS = ["moisture","temp","hum"];
+function anim(el, cls){ el.classList.remove("slide-l","slide-r","nudge-l","nudge-r"); void el.offsetWidth; el.classList.add(cls); }
+function setStat(k){
+  const d = STAT_KEYS.indexOf(k) - STAT_KEYS.indexOf(statK);
+  if (!d) return;
+  statK = k; store.set("gp-stat", k); buzz(); stats();
+  anim($("statCard"), d > 0 ? "slide-l" : "slide-r");
+}
+document.querySelectorAll("#seg button").forEach(b => b.onclick = () => setStat(b.dataset.k));
+document.querySelectorAll("#range button").forEach(b => b.onclick = () => { if (range === b.dataset.r) return; range = b.dataset.r; store.set("gp-range", range); buzz(); stats(); });
+/* swipe left/right anywhere on the History screen to switch Moisture / Temp / Humidity */
+let hx = null, hy = null;
+$("v-stats").addEventListener("touchstart", e => { hx = e.touches[0].clientX; hy = e.touches[0].clientY; }, { passive:true });
+$("v-stats").addEventListener("touchend", e => {
+  if (hx == null) return;
+  const dx = e.changedTouches[0].clientX - hx, dy = e.changedTouches[0].clientY - hy; hx = null;
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)*1.3) return;
+  const i = STAT_KEYS.indexOf(statK) + (dx < 0 ? 1 : -1);
+  if (i < 0 || i >= STAT_KEYS.length){ anim($("statCard"), dx < 0 ? "nudge-l" : "nudge-r"); return; }
+  setStat(STAT_KEYS[i]);
+});
+
+/* the values for the chart: live buffer, or saved / simulated history binned over 24 h or 7 days */
+function series(){
+  const k = statK;
+  if (range === "live") return { vals:data[k].slice(), n:HIST, ticks:[], waters:[], label:`last ${data[k].length} readings` };
+  const to = Date.now(), from = to - (range === "day" ? DAY : KEEP), nb = range === "day" ? 96 : 168;
+  const real = conn === "live" || rlog.some(p => p[0] >= from);
+  const src = real ? { pts:acc ? [...rlog, [acc.b, ...STAT_KEYS.map(s => acc.n[s] ? acc.s[s]/acc.n[s] : null)]] : rlog, waters:waterLog } : demoHistory(from, to);
+  const ticks = [], d = new Date(from);
+  if (range === "day"){
+    d.setMinutes(0,0,0); d.setHours(d.getHours()+1);
+    while (d.getHours() % 6) d.setHours(d.getHours()+1);
+    for (; +d <= to; d.setHours(d.getHours()+6)) ticks.push([+d, String(d.getHours()).padStart(2,"0")+":00"]);
+  } else {
+    d.setHours(24,0,0,0);
+    for (; +d <= to; d.setDate(d.getDate()+1)) ticks.push([+d, d.toLocaleDateString("en-GB", { weekday:"short" })]);
+  }
+  return { vals:binned(src.pts, from, to, nb, IDX[k]), n:nb, from, to, ticks, waters:src.waters.filter(w => w >= from && w <= to),
+           label:(range === "day" ? "last 24 h" : "last 7 days") + (real ? "" : " · simulated") };
+}
+function stats(){
+  document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.k === statK));
+  document.querySelectorAll("#range button").forEach(b => b.classList.toggle("on", b.dataset.r === range));
+  document.querySelectorAll("#swipeDots i").forEach((d,i) => d.classList.toggle("on", STAT_KEYS[i] === statK));
+  const k = statK, c = CFG[k], S = series(), W = 320, H = 150, P = 8, AX = range === "live" ? 0 : 18;
+  const y = v => P + (1-(v-c.min)/(c.max-c.min))*(H-2*P), x = i => (i/(S.n-1))*W, xt = t => (t-S.from)/(S.to-S.from)*W;
+  const vals = S.vals.map(v => v == null ? null : Math.min(c.max, Math.max(c.min, v)));
+  /* split into runs without gaps */
+  const runs = []; let run = [];
+  vals.forEach((v,i) => { if (v == null){ if (run.length) runs.push(run); run = []; } else run.push([x(i), y(v)]); });
+  if (run.length) runs.push(run);
+  const pts = r => r.map(([a,b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ");
+  const lastI = vals.map((v,i) => v == null ? -1 : i).filter(i => i >= 0).at(-1);
+  const real = vals.filter(v => v != null);
+  const now = data[k].at(-1), [w,cls] = WORDS[k][stateOf(k, now)];
+  $("chart").innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H+AX}" role="img" aria-label="${c.label}, ${S.label}">
+    <defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--brand);stop-opacity:.3"/><stop offset="1" style="stop-color:var(--brand);stop-opacity:0"/></linearGradient></defs>
+    <rect class="band" x="0" y="${y(c.wet)}" width="${W}" height="${y(c.dry)-y(c.wet)}" rx="6"/>
+    <line class="lim" x1="0" x2="${W}" y1="${y(c.wet)}" y2="${y(c.wet)}"/><line class="lim" x1="0" x2="${W}" y1="${y(c.dry)}" y2="${y(c.dry)}"/>
+    <text x="4" y="${y(c.wet)-4}">${c.wet}</text><text x="4" y="${y(c.dry)+12}">${c.dry}</text>
+    ${k === "moisture" ? S.waters.map(t => `<line class="water" x1="${xt(t).toFixed(1)}" x2="${xt(t).toFixed(1)}" y1="${P}" y2="${H-P}"/><circle class="wdot" cx="${xt(t).toFixed(1)}" cy="${H-P}" r="3.5"/>`).join("") : ""}
+    ${runs.map(r => r.length > 1 ? `<polygon points="${r[0][0].toFixed(1)},${H} ${pts(r)} ${r.at(-1)[0].toFixed(1)},${H}" fill="url(#gf)"/><polyline class="line" points="${pts(r)}"/>` : `<circle cx="${r[0][0]}" cy="${r[0][1]}" r="2" fill="var(--brand)"/>`).join("")}
+    ${lastI != null ? `<circle class="dot ${WORDS[k][stateOf(k, vals[lastI])][1]}" cx="${x(lastI).toFixed(1)}" cy="${y(vals[lastI]).toFixed(1)}" r="6"/>` : `<text class="empty" x="${W/2}" y="${H/2}" text-anchor="middle">Collecting data… saved every minute</text>`}
+    ${S.ticks.map(([t,l]) => `<text x="${Math.min(W-14, Math.max(14, xt(t))).toFixed(1)}" y="${H+AX-3}" text-anchor="middle">${l}</text>`).join("")}</svg>`;
+  $("sNow").innerHTML = now == null ? "-" : `${fmt(k,now)}<small>${c.unit}</small>`;
+  $("sLab").textContent = `${c.label} · ${S.label}`;
+  const st = $("sState"); st.className = "state "+cls; st.textContent = w;
+  $("sMin").textContent = real.length ? fmt(k, Math.min(...real)) : "-";
+  $("sMax").textContent = real.length ? fmt(k, Math.max(...real)) : "-";
+  $("sAvg").textContent = real.length ? fmt(k, real.reduce((a,b) => a+b, 0)/real.length) : "-";
+  $("sHint").textContent = `Green band = healthy range for ${PROFILES[profile].name.toLowerCase()}, ${c.dry} to ${c.wet} ${c.unit}.`
+    + (k === "moisture" && range !== "live" ? " Blue lines = watering." : "") + " Swipe sideways to switch.";
+}
+
+/* ================= Buddy picker ================= */
+function picker(){
+  $("pick").innerHTML = Object.entries(CHARS).map(([id,c]) =>
+    `<button class="chr ${id===current?"on":""}" data-c="${id}" aria-pressed="${id===current}"><span class="ck">${svgI(ICON.check)}</span><div class="av">${c.svg("happy")}</div><span>${c.name}</span></button>`).join("");
+  document.querySelectorAll("#pick .chr").forEach(b => b.onclick = () => {
+    if (b.dataset.c === current) return;
+    current = b.dataset.c; store.set("gp-char", current); lastKey = ""; buzz(12);
+    document.querySelectorAll("#pick .chr").forEach(x => { const on = x.dataset.c === current; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+    toast(`${CHARS[current].name} now speaks for your plant`);
+    render();
+  });
+}
+
+/* ================= Watering log ================= */
+function ago(ts){
+  if (!ts) return "Not logged yet";
+  const s = (Date.now() - ts)/1000;
+  if (s < 60) return "Just now";
+  if (s < 3600) return Math.floor(s/60)+" min ago";
+  if (s < 86400) return Math.floor(s/3600)+" h ago";
+  const d = Math.floor(s/86400); return d === 1 ? "Yesterday" : d+" days ago";
+}
+function care(){ $("wateredAgo").textContent = ago(waterLog.at(-1) || 0); }
+$("btnWater").onclick = () => {
+  waterLog.push(Date.now()); if (waterLog.length > 60) waterLog.shift();
+  store.set("gp-waterlog", JSON.stringify(waterLog)); buzz(20); care();
+  /* in demo mode, watering a dry plant makes it happy again */
+  if (conn === "demo" && scenario === "dry"){ scenario = "ok"; forced = null; markScenario(); toast("Watering logged. Moisture is rising."); }
+  else toast("Watering logged");
+};
+
+/* ================= Plant name ================= */
+function setName(n){ $("plantName").textContent = n || "My plant"; document.title = (n || "My plant") + " · Guadalaplant"; }
+$("nameIn").value = store.get("gp-name") || "";
+setName($("nameIn").value.trim());
+$("nameIn").addEventListener("input", e => { const n = e.target.value.trim(); store.set("gp-name", n); setName(n); });
+$("nameIn").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+
+/* ================= Tabs ================= */
+let tab = store.get("gp-tab") || "home";
+if (!$("v-"+tab)) tab = "home";
+function go(t){
+  tab = t; store.set("gp-tab", t);
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-"+t));
+  document.querySelectorAll("#tabs button").forEach(b => { const on = b.dataset.t === t; b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "page" : "false"); });
+  window.scrollTo({ top:0 });
+  if (t === "stats") stats();
+  if (t === "device") dataInfo();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { buzz(); go(b.dataset.t); });
+$("mode").onclick = () => { buzz(); go("device"); };
+
+/* ================= Render ================= */
+function render(){
+  tiles(); hero();
+  if (tab === "stats") stats();
+  /* live values for the thermostat popup in home3d.html */
+  if (window.parent !== window) parent.postMessage({ gpv:true, t:data.temp.at(-1), m:data.moisture.at(-1), l:data.hum.at(-1), b:battV }, "*");
+}
+
+/* ================= Modes ================= */
+let conn = "demo";   // demo | live | reconnect | scene
+function markScenario(){
+  document.querySelectorAll("#scen .sc").forEach(b => b.classList.toggle("on", conn === "demo" && b.dataset.s === scenario));
+}
+const CONN_UI = {
+  demo:     ["demo",       "Demo",          "Not connected"],
+  live:     ["live",       "Live",          "Connected to pot"],
+  reconnect:["demo pulse", "Reconnecting",  "Connection lost, retrying…"],
+  scene:    ["live",       "Home scene",    "Following home scene"]
+};
+function setConn(c){
+  conn = c;
+  const [cls, chip, title] = CONN_UI[c], m = $("mode");
+  m.className = "chip " + cls; m.innerHTML = "<i></i>" + chip;
+  $("connTitle").textContent = title;
+  $("btIc").classList.toggle("on", c === "live");
+  connBtn(); markScenario();
+}
+function startDemo(){
+  clearInterval(timer);
+  if (conn !== "demo") setConn("demo");
+  timer = setInterval(demoStep, 1500);
+}
+document.querySelectorAll("#scen .sc").forEach(b => b.onclick = () => {
+  buzz(); stopLive();
+  scenario = b.dataset.s; forced = null; sceneOff = true; sceneTarget = null; startDemo(); markScenario(); render();
+  toast("Scenario: " + b.textContent.trim());
+});
+$("btnDemo").onclick = () => { buzz(); forced = null; sceneOff = true; sceneTarget = null; stopLive(); startDemo(); toast("Using demo data"); };
+/* values sent by the home scene */
+window.addEventListener("message", e => {
+  const d = e.data; if (!d || !d.gpt || sceneOff) return;
+  sceneTarget = { moisture:d.moisture, temp:d.temp, hum:50 };
+  forced = null;
+  if (conn !== "scene") setConn("scene");
+});
+if (window.parent !== window){
+  const b = document.createElement("button"); b.className = "btn ghost block"; b.textContent = "Follow home scene";
+  b.onclick = () => { buzz(); sceneOff = false; toast("Following the home scene"); };
+  $("connBtns").append(b);
+}
+
+/* ================= Bluetooth (BLE UART, e.g. HM-10 / HC-08 style) =================
+   - the chosen pot is remembered and reconnected on the next start (where the browser allows it)
+   - if the connection drops, the app retries 6 times (1, 2, 4, 8, 16, 30 s) before it goes back to demo data */
+const SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb", CHAR = "0000ffe1-0000-1000-8000-00805f9b34fb", MAX_TRIES = 6;
+let dev = null, userDisc = false, retryT = null, tries = 0, logEmpty = true;
+const log = m => { const l = $("log"); if (logEmpty){ l.textContent = ""; logEmpty = false; } l.textContent += new Date().toLocaleTimeString("en-GB")+"  "+m+"\n"; l.scrollTop = l.scrollHeight; };
+$("support").textContent = navigator.bluetooth
+  ? "Uses demo data until you connect. Bluetooth needs a BLE module; the USB cable works with the Arduino directly."
+  : "Web Bluetooth is not available here. Open in Chrome on Android or desktop.";
+function connBtn(busy){
+  const b = $("btnConnect"), on = conn === "live", re = conn === "reconnect";
+  b.disabled = !!busy;
+  b.className = "btn block " + (on || re ? "ghost" : "primary");
+  b.innerHTML = svgI(ICON.bt) + (busy ? "Connecting…" : on ? "Disconnect" : re ? "Stop reconnecting" : "Connect pot");
+}
+function useDevice(d){
+  dev = d; store.set("gp-dev", d.id);
+  if (!d._gp){ d._gp = true; d.addEventListener("gattserverdisconnected", onDisconnect); }
+}
+async function attach(d){
+  connBtn(true);
+  log("Connecting to "+(d.name || "device")+" ...");
+  const srv = await d.gatt.connect();
+  const ch = await (await srv.getPrimaryService(SERVICE)).getCharacteristic(CHAR);
+  await ch.startNotifications();
+  let buf = ""; const dec = new TextDecoder();
+  ch.addEventListener("characteristicvaluechanged", e => {
+    buf += dec.decode(e.target.value);
+    let i; while ((i = buf.indexOf("\n")) >= 0){ const line = buf.slice(0,i); buf = buf.slice(i+1); log(line); parseLine(line); }
+  });
+  clearInterval(timer); clearTimeout(retryT); tries = 0;
+  forced = null; sceneOff = true; sceneTarget = null;
+  setConn("live"); buzz(25); toast("Connected to "+(d.name || "pot")); log("Connected.");
+}
+function onDisconnect(){
+  log("Disconnected.");
+  if (userDisc){ userDisc = false; startDemo(); return; }
+  retry();
+}
+function retry(){
+  if (tries >= MAX_TRIES){ tries = 0; startDemo(); toast("Pot not reachable, showing demo data"); log("Gave up reconnecting."); return; }
+  const wait = Math.min(30, 2 ** tries) * 1000; tries++;
+  if (conn !== "reconnect"){ setConn("reconnect"); toast("Connection lost, reconnecting…"); }
+  log(`Reconnecting in ${wait/1000} s (try ${tries}/${MAX_TRIES}) ...`);
+  retryT = setTimeout(async () => {
+    try{ await attach(dev); }catch(err){ log("Error: "+err.message); connBtn(); retry(); }
+  }, wait);
+}
+function stopLive(){
+  clearTimeout(retryT); tries = 0;
+  usbStop();
+  if (dev && dev.gatt.connected){ userDisc = true; dev.gatt.disconnect(); }
+}
+$("btnConnect").onclick = async () => {
+  buzz();
+  if (conn === "reconnect"){ stopLive(); startDemo(); toast("Stopped reconnecting"); return; }
+  if (usbOn){ stopLive(); startDemo(); toast("Disconnected"); return; }
+  if (dev && dev.gatt.connected){ stopLive(); toast("Disconnected"); return; }
+  if (!navigator.bluetooth){ log("Web Bluetooth not supported here."); toast("Bluetooth needs Chrome on Android or desktop"); return; }
+  try{
+    const d = await navigator.bluetooth.requestDevice({ acceptAllDevices:true, optionalServices:[SERVICE] });
+    useDevice(d); await attach(d);
+  }catch(err){ log("Error: "+err.message); connBtn(); }
+};
+/* ================= USB cable (Web Serial, Arduino Nano, 9600 baud) =================
+   same line format as Bluetooth, parsed by parseLine(); needs Chrome / Edge on a computer or Android */
+let usbPort = null, usbReader = null, usbOn = false;
+function usbBtn(){ $("btnUsb").textContent = usbOn ? "Disconnect USB" : "Connect via USB cable"; }
+async function usbStop(){
+  if (!usbOn) return;
+  usbOn = false; usbBtn();
+  try{ if (usbReader) await usbReader.cancel(); }catch(e){}
+}
+$("btnUsb").onclick = async () => {
+  buzz();
+  if (usbOn){ await usbStop(); startDemo(); toast("USB disconnected"); return; }
+  if (!navigator.serial){ log("Web Serial not supported here."); toast("USB needs Chrome or Edge"); return; }
+  try{
+    stopLive();
+    usbPort = await navigator.serial.requestPort();
+    await usbPort.open({ baudRate:9600 });
+    usbOn = true; usbBtn();
+    clearInterval(timer); clearTimeout(retryT);
+    forced = null; sceneOff = true; sceneTarget = null;
+    setConn("live"); toast("Connected via USB"); log("USB connected.");
+    const dec = new TextDecoderStream(), done = usbPort.readable.pipeTo(dec.writable).catch(() => {});
+    usbReader = dec.readable.getReader();
+    let buf = "";
+    try{
+      while (true){
+        const {value, done:end} = await usbReader.read(); if (end) break;
+        buf += value;
+        let i; while ((i = buf.indexOf("\n")) >= 0){ const line = buf.slice(0,i); buf = buf.slice(i+1); log(line); parseLine(line); }
+      }
+    }catch(err){ log("USB error: "+err.message); }
+    usbReader.releaseLock(); await done;
+    try{ await usbPort.close(); }catch(e){}
+    if (usbOn){ usbOn = false; usbBtn(); log("USB lost."); startDemo(); toast("USB cable lost, showing demo data"); }
+    else log("USB disconnected.");
+  }catch(err){ usbOn = false; usbBtn(); log("Error: "+err.message); }
+};
+/* on start: reconnect to the pot used last time (Chrome supports getDevices() on newer versions) */
+async function autoConnect(){
+  const id = store.get("gp-dev");
+  if (!id || !navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+  try{
+    const d = (await navigator.bluetooth.getDevices()).find(x => x.id === id);
+    if (!d) return;
+    useDevice(d); log("Found the pot from last time: "+(d.name || "device"));
+    await attach(d);
+  }catch(err){ log("Auto-connect failed: "+err.message); connBtn(); }
+}
+
+/* ================= Start ================= */
+picker();
+profiles();
+initTiles();
+go(tab);
+for (let i=0;i<HIST;i++) demoStep();
+startDemo();
+connBtn(); markScenario();
+care(); setInterval(care, 30000);
+dataInfo();
+autoConnect();
+</script>
+</body>
+</html>
