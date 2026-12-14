@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b1a">
+<meta name="color-scheme" content="dark">
+<title>Guadalaplant</title>
+<style>
+  :root{
+    --bg:#070b1a; --bg2:#0d1430; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09); --line:rgba(255,255,255,.09);
+    --tx:#eef2ff; --mu:#8d97bd; --dim:#5d6791;
+    --blue:linear-gradient(135deg,#19c8ff,#2f5bff); --orange:linear-gradient(135deg,#ffb020,#ff3d7f); --teal:linear-gradient(135deg,#2de2b3,#12a4ff);
+    --ok:#34d399; --warn:#fbbf24; --bad:#fb5c7c; --r:20px;
+    --font:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg)}
+  body{margin:0;min-height:100vh;color:var(--tx);font:15px/1.45 var(--font);font-variant-numeric:tabular-nums;
+    background:radial-gradient(900px 500px at 15% -10%,#14307a55,transparent 60%),radial-gradient(800px 500px at 100% 10%,#6b1f5a40,transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));
+    background-attachment:fixed}
+  button{font:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid #6ea8ff;outline-offset:2px}
+  .app{max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 110px}
+
+  /* top bar */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .top small{display:block;color:var(--mu);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .top h1{margin:2px 0 0;font-size:24px;line-height:1.15;letter-spacing:-.02em;font-weight:700}
+  .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;min-height:40px}
+  .chip i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+  .chip.live i{background:var(--ok);box-shadow:0 0 0 4px #34d39926}
+  .chip.demo i{background:var(--warn)}
+  .chip.stale i{background:var(--bad)}
+  .chip.pulse i{animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+
+  .view{display:none}.view.on{display:block;animation:in .25s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;backdrop-filter:blur(8px)}
+  .sect{margin:22px 4px 10px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);font-weight:600}
+
+  /* hero */
+  .hero{display:flex;gap:16px;align-items:center;padding:18px;background:linear-gradient(135deg,#ffffff0f,#ffffff05)}
+  .hero svg{flex:0 0 112px;width:112px;height:128px;overflow:visible}
+  .hero h2{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+  .hero p{margin:0;color:var(--mu)}
+  .pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;background:#ffffff12}
+  .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}.pill.bad{color:var(--bad)}
+  .leaf{transform-origin:60px 96px;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+
+  /* gauges */
+  .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .g{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border:1px solid var(--line);background:var(--card);border-radius:var(--r);text-align:center;transition:transform .15s,background .15s}
+  .g:hover{background:var(--card2)}.g:active{transform:scale(.97)}
+  .ring{position:relative;width:84px;height:84px}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .trk{fill:none;stroke:#ffffff14;stroke-width:7}
+  .ring .arc{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1)}
+  .ring b{position:absolute;inset:0;display:flex;align-items:baseline;justify-content:center;padding-top:27px;font-size:21px;font-weight:700;letter-spacing:-.02em}
+  .ring b small{font-size:11px;color:var(--mu);font-weight:600;margin-left:1px}
+  .g .lab{font-size:12.5px;color:var(--mu);font-weight:600}
+  .st{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#ffffff12}
+  .st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}.st.none{color:var(--dim)}
+  .g.old .ring{opacity:.4}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-weight:650;transition:transform .12s,filter .15s}
+  .btn:active{transform:scale(.97)}.btn:hover{filter:brightness(1.12)}
+  .btn.primary{border:0;background:var(--blue);color:#04122e;box-shadow:0 8px 24px #1f6bff40}
+  .btn.warm{border:0;background:var(--orange);color:#2a0716;box-shadow:0 8px 24px #ff3d7f33}
+  .btn.block{display:flex;width:100%}
+  .btn[disabled]{opacity:.5;pointer-events:none}
+  .row{display:flex;align-items:center;gap:14px}
+  .row .tx{flex:1;min-width:0}.row .tx b{display:block}.row .tx small{color:var(--mu)}
+  .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--blue);flex:0 0 44px}
+  .ico svg{width:22px;height:22px;stroke:#04122e;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* segmented */
+  .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+  .seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--mu);font-weight:650}
+  .seg button.on{background:var(--card2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+  .seg.sm button{min-height:34px;font-size:13px}
+
+  /* history */
+  .big{font-size:40px;font-weight:750;letter-spacing:-.03em;line-height:1.05}
+  .big small{font-size:16px;color:var(--mu);font-weight:600;margin-left:3px}
+  .sub{color:var(--mu);font-size:13px}
+  .chart{width:100%;height:auto;display:block;margin-top:10px}
+  .chart text{fill:var(--dim);font-size:9.5px}
+  .chart .band{fill:#34d3990f}.chart .lim{stroke:#ffffff1f;stroke-dasharray:3 4}
+  .chart .line{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .mini div{background:#ffffff08;border-radius:12px;padding:10px;text-align:center}
+  .mini b{display:block;font-size:17px}.mini span{font-size:11.5px;color:var(--mu)}
+  .hint{margin:12px 0 0;color:var(--dim);font-size:12.5px}
+
+  /* device */
+  .scen{display:flex;flex-wrap:wrap;gap:8px}
+  .scen button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13.5px}
+  .scen button.on{background:var(--blue);border:0;color:#04122e}
+  .field{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:#00000030;color:var(--tx);padding:0 14px;font:inherit}
+  .field::placeholder{color:var(--dim)}
+  .prof{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;margin-top:8px}
+  .prof small{display:block;color:var(--mu);font-size:12.5px}
+  .prof.on{border-color:#4f86ff;background:#2f5bff1f}
+  .prof .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--dim);flex:0 0 18px}
+  .prof.on .rd{border:5px solid #4f86ff}
+  details{margin-top:12px}summary{cursor:pointer;color:var(--mu);font-weight:600;min-height:40px;display:flex;align-items:center}
+  pre#log{margin:8px 0 0;max-height:180px;overflow:auto;background:#00000040;border-radius:12px;padding:10px;font:12px/1.5 ui-monospace,Consolas,monospace;color:#a9b4de;white-space:pre-wrap}
+  .help{color:var(--mu);font-size:13px;margin:8px 2px 0}
+
+  /* tab bar */
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px 16px max(10px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#070b1a 40%)}
+  .tabs nav{max-width:520px;margin:0 auto;display:flex;gap:4px;padding:6px;border-radius:20px;background:#121a3acc;border:1px solid var(--line);backdrop-filter:blur(14px)}
+  .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;border:0;border-radius:14px;background:transparent;color:var(--mu);font-size:11.5px;font-weight:650}
+  .tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tabs button.on{color:var(--tx);background:var(--card2)}
+  .tabs button.on svg{stroke:#6ea8ff}
+
+  .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1b2550;border:1px solid var(--line);padding:11px 18px;border-radius:14px;font-weight:600;font-size:14px;transition:.25s;z-index:9;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media (min-width:700px){.app{padding-top:36px}.hero svg{flex-basis:132px;width:132px;height:150px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div><small id="eyebrow">Guadalaplant</small><h1 id="plantName">My plant</h1></div>
+    <button class="chip demo" id="mode" aria-label="Connection status, open device settings"><i></i><span id="modeTx">Demo</span></button>
+  </header>
+
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="card hero" id="hero">
+      <svg viewBox="0 0 120 140" id="art" role="img" aria-label="Plant"></svg>
+      <div>
+        <h2 id="heroTitle">Healthy</h2>
+        <p id="heroText">Waiting for the first reading.</p>
+        <span class="pill ok" id="pill">Healthy</span>
+      </div>
+    </div>
+
+    <div class="gauges" id="gauges"></div>
+
+    <div class="card row" style="margin-top:12px">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3z"/></svg></div>
+      <div class="tx"><b>Last watered</b><small id="wateredAgo">Not logged yet</small></div>
+      <button class="btn primary" id="btnWater">Watered</button>
+    </div>
+    <p class="help" id="updated" aria-live="polite"></p>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="view" id="v-stats">
+    <div class="seg" id="seg"></div>
+    <div class="seg sm" id="range" style="margin-top:10px">
+      <button data-r="live">Live</button><button data-r="day">24 h</button><button data-r="week">7 days</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="row" style="align-items:flex-start">
+        <div class="tx"><div class="big" id="sNow">-</div><div class="sub" id="sLab"></div></div>
+        <span class="st" id="sState"></span>
+      </div>
+      <div id="chart"></div>
+      <div class="mini">
+        <div><b id="sMin">-</b><span>Min</span></div>
+        <div><b id="sAvg">-</b><span>Average</span></div>
+        <div><b id="sMax">-</b><span>Max</span></div>
+      </div>
+      <p class="hint" id="sHint"></p>
+    </div>
+  </section>
+
+  <!-- DEVICE -->
+  <section class="view" id="v-device">
+    <div class="card">
+      <div class="row" style="margin-bottom:14px">
+        <div class="ico" style="background:var(--teal)"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 21h14M12 15v6"/></svg></div>
+        <div class="tx"><b id="connTitle">Not connected</b><small id="support">Showing demo data until you connect.</small></div>
+      </div>
+      <button class="btn primary block" id="btnUsb">Connect via USB cable</button>
+      <button class="btn block" id="btnConnect" style="margin-top:8px">Connect via Bluetooth</button>
+      <button class="btn block" id="btnDemo" style="margin-top:8px">Use demo data</button>
+      <details><summary>Connection log</summary><pre id="log">Nothing yet.</pre></details>
+    </div>
+
+    <h3 class="sect">Demo scenarios</h3>
+    <div class="scen" id="scen">
+      <button data-s="ok">All good</button><button data-s="dry">Dry soil</button><button data-s="wet">Too wet</button><button data-s="cold">Cold</button>
+    </div>
+
+    <h3 class="sect">Plant</h3>
+    <label for="nameIn" class="sr" style="position:absolute;left:-9999px">Plant name</label>
+    <input class="field" id="nameIn" placeholder="Plant name, e.g. Monstera" maxlength="24" autocomplete="off">
+    <div id="profiles"></div>
+
+    <h3 class="sect">Saved readings</h3>
+    <div class="card">
+      <p class="help" style="margin:0 0 12px" id="logSpan"></p>
+      <button class="btn block" id="btnCsv">Export readings (CSV)</button>
+      <button class="btn block" id="btnClear" style="margin-top:8px">Delete saved readings</button>
+    </div>
+  </section>
+</div>
+
+<div class="tabs"><nav id="tabs" aria-label="Main">
+  <button data-t="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-t="stats"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-4M11 16V7M16 16v-6M21 16V4"/></svg>History</button>
+  <button data-t="device"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Device</button>
+</nav></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get:k => { try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v) => { try{ localStorage.setItem(k,v); }catch(e){} } };
+const buzz = (ms=8) => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
+let toastT; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2200); }
+
+/* ---------- config ---------- */
+const KEYS = ["moisture","temp","hum"];
+const CFG = {
+  moisture:{ label:"Soil moisture", short:"Moisture", unit:"%",  min:0, max:100, lo:30, hi:70, grad:"#19c8ff,#2f5bff" },
+  temp:    { label:"Temperature",   short:"Temp",     unit:"°C", min:0, max:40,  lo:12, hi:30, grad:"#ffb020,#ff3d7f" },
+  hum:     { label:"Air humidity",  short:"Humidity", unit:"%",  min:0, max:100, lo:35, hi:65, grad:"#2de2b3,#12a4ff" }
+};
+const WORDS = {
+  moisture:{ low:["Dry","bad"],      ok:["Good","ok"], high:["Too wet","warn"] },
+  temp:    { low:["Cold","bad"],     ok:["Good","ok"], high:["Hot","warn"] },
+  hum:     { low:["Dry air","warn"], ok:["Good","ok"], high:["Humid","warn"] }
+};
+const PROFILES = {
+  house:   { name:"Houseplant",          hint:"Pothos, ficus, most plants",  moisture:[30,70], temp:[12,30], hum:[35,65] },
+  tropical:{ name:"Tropical",            hint:"Monstera, calathea",          moisture:[40,75], temp:[18,30], hum:[50,80] },
+  cactus:  { name:"Cactus & succulents", hint:"Likes it dry",                moisture:[10,40], temp:[10,35], hum:[20,50] },
+  fern:    { name:"Fern",                hint:"Moist soil, some shade",      moisture:[50,85], temp:[15,26], hum:[50,80] },
+  herbs:   { name:"Herbs",               hint:"Basil, mint, parsley",        moisture:[40,75], temp:[15,30], hum:[35,65] }
+};
+const HIST = 40, STALE_MS = 10000;
+const data = { moisture:[], temp:[], hum:[] };
+const ts = { moisture:0, temp:0, hum:0 };         // time of the last real reading per sensor
+let scenario = "ok", timer = null, conn = "demo", forced = null;
+
+let profile = store.get("gp2-profile") || "house"; if (!PROFILES[profile]) profile = "house";
+function applyProfile(){ const p = PROFILES[profile]; KEYS.forEach(k => { CFG[k].lo = p[k][0]; CFG[k].hi = p[k][1]; }); $("eyebrow").textContent = "Guadalaplant · " + p.name; }
+const stateOf = (k,v) => v < CFG[k].lo ? "low" : v > CFG[k].hi ? "high" : "ok";
+const fmt = (k,v) => k==="temp" ? v.toFixed(1) : String(Math.round(v));
+const live = () => conn === "live";
+const isOld = k => live() && Date.now() - ts[k] > STALE_MS;      // sensor silent while connected (e.g. loose wire)
+
+/* ---------- plant illustration (state = mood) ---------- */
+const MOOD = {
+  happy:  { title:"Looking good",  text:"Everything is in the healthy range.",     cls:"ok",   rot:[-8,8,0],   col:"#34d399" },
+  thirsty:{ title:"Thirsty",       text:"Soil is dry. Time to water.",             cls:"bad",  rot:[-52,52,-6], col:"#c4b34a" },
+  wet:    { title:"Too wet",       text:"Soil is very wet. Let it dry out.",       cls:"warn", rot:[-30,30,0], col:"#2fb99a" },
+  cold:   { title:"Too cold",      text:"Move it somewhere warmer.",               cls:"bad",  rot:[-40,40,-4], col:"#5fb7d4" },
+  hot:    { title:"Too warm",      text:"It is hotter than this plant likes.",     cls:"warn", rot:[-34,34,0], col:"#d8a24a" },
+  air:    { title:"Air is off",    text:"Humidity is outside the healthy range.",  cls:"warn", rot:[-22,22,0], col:"#4fc4a8" },
+  wait:   { title:"Waiting",       text:"Waiting for the first reading.",          cls:"warn", rot:[-8,8,0],   col:"#6b7aa8" }
+};
+function art(m){
+  const M = MOOD[m], eye = m==="happy" ? `<ellipse cx="50" cy="112" rx="3" ry="4"/><ellipse cx="70" cy="112" rx="3" ry="4"/>` : `<path d="M46 112h8M66 112h8" stroke="#1c1030" stroke-width="3" stroke-linecap="round"/>`;
+  const mouth = m==="happy" ? `<path d="M52 120q8 8 16 0" fill="none" stroke="#1c1030" stroke-width="3" stroke-linecap="round"/>` : (m==="thirsty"||m==="cold") ? `<path d="M53 123q7-6 14 0" fill="none" stroke="#1c1030" stroke-width="3" stroke-linecap="round"/>` : `<path d="M54 122h12" stroke="#1c1030" stroke-width="3" stroke-linecap="round"/>`;
+  return `<defs><linearGradient id="pot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb020"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient>
+    <linearGradient id="lf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${M.col}"/><stop offset="1" stop-color="${M.col}" stop-opacity=".65"/></linearGradient></defs>
+    <path class="leaf" style="transform:rotate(${M.rot[0]}deg)" d="M60 96C40 90 28 70 30 46c20 4 32 22 30 50z" fill="url(#lf)"/>
+    <path class="leaf" style="transform:rotate(${M.rot[1]}deg)" d="M60 96C80 90 92 70 90 46c-20 4-32 22-30 50z" fill="url(#lf)"/>
+    <path class="leaf" style="transform:rotate(${M.rot[2]}deg)" d="M60 100C50 78 52 52 60 28c8 24 10 50 0 72z" fill="url(#lf)"/>
+    <path d="M26 96h68l-8 36a8 8 0 0 1-8 6H42a8 8 0 0 1-8-6z" fill="url(#pot)"/>
+    <rect x="22" y="92" width="76" height="12" rx="6" fill="url(#pot)"/>
+    <g fill="#1c1030">${eye}</g>${mouth}`;
+}
+
+/* ---------- demo ---------- */
+function targetFor(s){
+  const mid = k => (CFG[k].lo + CFG[k].hi)/2, ok = { moisture:mid("moisture"), temp:mid("temp"), hum:mid("hum") };
+  if (s==="dry")  return { ...ok, moisture:Math.max(3, CFG.moisture.lo - 14), temp:ok.temp + 2 };
+  if (s==="wet")  return { ...ok, moisture:Math.min(97, CFG.moisture.hi + 14) };
+  if (s==="cold") return { ...ok, temp:Math.max(1, CFG.temp.lo - 5), hum:Math.max(10, CFG.hum.lo - 10) };
+  return ok;
+}
+function demoStep(){
+  const t = targetFor(scenario), next = {};
+  for (const k of KEYS){ const c = data[k].at(-1) ?? t[k], span = CFG[k].max - CFG[k].min;
+    next[k] = Math.min(CFG[k].max, Math.max(CFG[k].min, c + (t[k]-c)*0.3 + (Math.random()-0.5)*span*0.04)); }
+  push(next, false);
+}
+function push(v, real=true){
+  const now = Date.now();
+  for (const k of KEYS) if (v[k] != null){ data[k].push(v[k]); if (data[k].length > HIST) data[k].shift(); ts[k] = now; }
+  if (real) logReading(v);
+  render();
+}
+
+/* ---------- Arduino line: m=42;t=21.5;h=45  (also the plain DHT22 test sketch) ---------- */
+function parseLine(line){
+  const lg = line.match(/Humidity:\s*(-?\d+(?:\.\d+)?).*Temperature:\s*(-?\d+(?:\.\d+)?)/i);
+  if (lg){ push({ hum:parseFloat(lg[1]), temp:parseFloat(lg[2]) }); return; }
+  const o = {}; line.trim().split(";").forEach(p => { const [k,v] = p.split("="); o[(k||"").trim()] = parseFloat(v); });
+  const out = {};
+  if (!isNaN(o.m)) out.moisture = o.m;
+  if (!isNaN(o.t)) out.temp = o.t;
+  if (!isNaN(o.h)) out.hum = o.h;
+  if (Object.keys(out).length) push(out);
+}
+
+/* ---------- saved readings: one averaged point per minute, 7 days ---------- */
+const DAY = 864e5, KEEP = 7*DAY, BUCKET = 6e4, IDX = { moisture:1, temp:2, hum:3 };
+let rlog = []; try{ rlog = JSON.parse(store.get("gp2-log") || "[]"); }catch(e){ rlog = []; }
+let acc = null, dirty = false;
+function logReading(v){
+  const b = Math.floor(Date.now()/BUCKET)*BUCKET;
+  if (acc && acc.b !== b) flushAcc();
+  if (!acc) acc = { b, s:{moisture:0,temp:0,hum:0}, n:{moisture:0,temp:0,hum:0} };
+  for (const k of KEYS) if (v[k] != null){ acc.s[k] += v[k]; acc.n[k]++; }
+}
+function flushAcc(){
+  if (!acc) return;
+  const avg = k => acc.n[k] ? +(acc.s[k]/acc.n[k]).toFixed(1) : null;
+  rlog.push([acc.b, avg("moisture"), avg("temp"), avg("hum")]); acc = null; dirty = true;
+  const cut = Date.now() - KEEP; while (rlog.length && rlog[0][0] < cut) rlog.shift();
+}
+function saveLog(){ if (!dirty) return; dirty = false; store.set("gp2-log", JSON.stringify(rlog)); dataInfo(); }
+setInterval(() => { if (acc && acc.b < Math.floor(Date.now()/BUCKET)*BUCKET) flushAcc(); saveLog(); }, 20000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden"){ flushAcc(); saveLog(); } });
+const fmtDate = t => new Date(t).toLocaleString("en-GB", { weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+function dataInfo(){
+  $("logSpan").textContent = rlog.length ? `${rlog.length} points, ${fmtDate(rlog[0][0])} to ${fmtDate(rlog.at(-1)[0])}. Kept on this device for 7 days.` : "Connect the pot: readings are then kept on this device for 7 days.";
+}
+$("btnCsv").onclick = () => {
+  buzz(); flushAcc(); saveLog();
+  if (!rlog.length){ toast("No saved readings yet"); return; }
+  const rows = ["time,soil_moisture_pct,temperature_c,air_humidity_pct", ...rlog.map(r => [new Date(r[0]).toISOString(), r[1] ?? "", r[2] ?? "", r[3] ?? ""].join(","))];
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type:"text/csv" }));
+  a.download = `guadalaplant-readings-${new Date().toISOString().slice(0,10)}.csv`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast("CSV exported");
+};
+$("btnClear").onclick = () => {
+  if (!rlog.length){ toast("Nothing to delete"); return; }
+  if (!confirm("Delete all saved readings on this device?")) return;
+  rlog = []; acc = null; store.set("gp2-log","[]"); dataInfo(); render(); buzz(20); toast("Saved readings deleted");
+};
+
+/* simulated week for the 24 h / 7 day charts while no real data exists */
+const rnd = i => { const x = Math.sin(i*12.9898)*43758.5453; return x - Math.floor(x); };
+function demoHistory(from, to){
+  const pts = [], STEP = 15*6e4, mid = k => (CFG[k].lo+CFG[k].hi)/2, span = CFG.moisture.hi - CFG.moisture.lo, tr = CFG.temp.hi - CFG.temp.lo;
+  let m = CFG.moisture.hi - span*0.1;
+  for (let t = Math.floor((to-KEEP)/36e5)*36e5; t <= to; t += STEP){
+    const i = Math.round(t/STEP), d = new Date(t), h = d.getHours() + d.getMinutes()/60;
+    m -= span*0.8*STEP/(3*DAY); if (m < CFG.moisture.lo + span*0.06) m = CFG.moisture.hi - span*0.05;
+    const temp = mid("temp") + tr*0.18*Math.sin((h-9)/24*2*Math.PI) + (rnd(i)-.5)*0.8;
+    const hum = Math.min(95, Math.max(10, mid("hum") - (temp - mid("temp"))*1.5 + (rnd(i+7)-.5)*6));
+    if (t >= from) pts.push([t, m + (rnd(i+3)-.5)*1.2, temp, hum]);
+  }
+  return pts;
+}
+function binned(points, from, to, nb, idx){
+  const w = (to-from)/nb, s = new Array(nb).fill(0), n = new Array(nb).fill(0);
+  for (const p of points){ const v = p[idx]; if (v == null || p[0] < from || p[0] > to) continue; const b = Math.min(nb-1, Math.floor((p[0]-from)/w)); s[b] += v; n[b]++; }
+  return s.map((x,i) => n[i] ? x/n[i] : null);
+}
+
+/* ---------- Home ---------- */
+const RC = 2*Math.PI*34;
+function initGauges(){
+  $("gauges").innerHTML = KEYS.map(k => `<button class="g" id="g-${k}" data-k="${k}" aria-label="${CFG[k].label}">
+    <div class="ring"><svg viewBox="0 0 84 84"><defs><linearGradient id="gr-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${CFG[k].grad.split(",")[0]}"/><stop offset="1" stop-color="${CFG[k].grad.split(",")[1]}"/></linearGradient></defs>
+      <circle class="trk" cx="42" cy="42" r="34"/><circle class="arc" cx="42" cy="42" r="34" stroke="url(#gr-${k})" stroke-dasharray="0 ${RC}"/></svg><b><span class="n">-</span><small>${CFG[k].unit}</small></b></div>
+    <span class="lab">${CFG[k].short}</span><span class="st none">No data</span></button>`).join("");
+  KEYS.forEach(k => $("g-"+k).onclick = () => { buzz(); statK = k; store.set("gp2-stat", k); go("stats"); });
+}
+function gauges(){
+  for (const k of KEYS){
+    const g = $("g-"+k), v = data[k].at(-1), c = CFG[k], st = g.querySelector(".st");
+    if (v == null){ continue; }
+    const old = isOld(k), [w,cls] = WORDS[k][stateOf(k,v)];
+    g.classList.toggle("old", old);
+    g.querySelector(".n").textContent = fmt(k,v);
+    g.querySelector(".arc").setAttribute("stroke-dasharray", `${(Math.max(.03,Math.min(1,(v-c.min)/(c.max-c.min)))*RC).toFixed(1)} ${RC.toFixed(1)}`);
+    st.className = "st " + (old ? "none" : cls); st.textContent = old ? "No signal" : w;
+    g.setAttribute("aria-label", `${c.label}: ${fmt(k,v)} ${c.unit}, ${old ? "no signal" : w}`);
+  }
+}
+function moodNow(){
+  if (forced) return forced;
+  const v = k => (data[k].at(-1) == null || isOld(k)) ? null : stateOf(k, data[k].at(-1));
+  const m = v("moisture"), t = v("temp"), h = v("hum");
+  if (m == null && t == null && h == null) return "wait";
+  if (m === "low") return "thirsty";
+  if (t === "low") return "cold";
+  if (m === "high") return "wet";
+  if (t === "high") return "hot";
+  if (h && h !== "ok") return "air";
+  return "happy";
+}
+let lastMood = "";
+function hero(){
+  const m = moodNow(), M = MOOD[m];
+  if (m !== lastMood){ lastMood = m; $("art").innerHTML = art(m); }
+  $("heroTitle").textContent = m === "happy" ? (PROFILES[profile].name + ": looking good") : M.title;
+  $("heroText").textContent = M.text;
+  const p = $("pill"); p.className = "pill " + M.cls; p.textContent = M.cls==="ok" ? "Healthy" : M.cls==="warn" ? "Check conditions" : "Needs care";
+  const miss = KEYS.filter(isOld).map(k => CFG[k].short.toLowerCase());
+  $("updated").textContent = live() ? (miss.length ? `No signal from: ${miss.join(", ")}. Check the wiring.` : "Live from the pot.") : conn === "reconnect" ? "Connection lost, retrying…" : "Showing demo data. Connect the pot under Device.";
+}
+
+/* ---------- History ---------- */
+let statK = store.get("gp2-stat") || "moisture"; if (!CFG[statK]) statK = "moisture";
+let range = store.get("gp2-range") || "live"; if (!["live","day","week"].includes(range)) range = "live";
+$("seg").innerHTML = KEYS.map(k => `<button data-k="${k}">${CFG[k].short}</button>`).join("");
+document.querySelectorAll("#seg button").forEach(b => b.onclick = () => { statK = b.dataset.k; store.set("gp2-stat", statK); buzz(); stats(); });
+document.querySelectorAll("#range button").forEach(b => b.onclick = () => { range = b.dataset.r; store.set("gp2-range", range); buzz(); stats(); });
+function series(){
+  const k = statK;
+  if (range === "live") return { vals:data[k].slice(), n:HIST, ticks:[], label:`last ${data[k].length} readings` };
+  const to = Date.now(), from = to - (range === "day" ? DAY : KEEP), nb = range === "day" ? 96 : 168;
+  const real = live() || rlog.some(p => p[0] >= from);
+  const pts = real ? (acc ? [...rlog, [acc.b, ...KEYS.map(s => acc.n[s] ? acc.s[s]/acc.n[s] : null)]] : rlog) : demoHistory(from, to);
+  const ticks = [], d = new Date(from);
+  if (range === "day"){ d.setMinutes(0,0,0); d.setHours(d.getHours()+1); while (d.getHours() % 6) d.setHours(d.getHours()+1); for (; +d <= to; d.setHours(d.getHours()+6)) ticks.push([+d, String(d.getHours()).padStart(2,"0")+":00"]); }
+  else { d.setHours(24,0,0,0); for (; +d <= to; d.setDate(d.getDate()+1)) ticks.push([+d, d.toLocaleDateString("en-GB",{weekday:"short"})]); }
+  return { vals:binned(pts, from, to, nb, IDX[k]), n:nb, from, to, ticks, label:(range === "day" ? "last 24 h" : "last 7 days") + (real ? "" : " · simulated") };
+}
+function stats(){
+  document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.k === statK));
+  document.querySelectorAll("#range button").forEach(b => b.classList.toggle("on", b.dataset.r === range));
+  const k = statK, c = CFG[k], S = series(), W = 320, H = 150, P = 10, AX = range === "live" ? 0 : 18;
+  const vals = S.vals.map(v => v == null ? null : Math.min(c.max, Math.max(c.min, v)));
+  /* y-axis fits the healthy band plus the data, so small changes stay visible */
+  const dv = vals.filter(v => v != null), pad = (c.max-c.min)*0.06;
+  const y0 = Math.max(c.min, Math.min(c.lo, ...dv) - pad), y1 = Math.min(c.max, Math.max(c.hi, ...dv) + pad);
+  const y = v => P + (1-(v-y0)/(y1-y0))*(H-2*P), x = i => (i/(S.n-1))*W, xt = t => (t-S.from)/(S.to-S.from)*W;
+  const runs = []; let run = [];
+  vals.forEach((v,i) => { if (v == null){ if (run.length) runs.push(run); run = []; } else run.push([x(i), y(v)]); });
+  if (run.length) runs.push(run);
+  const pts = r => r.map(([a,b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ");
+  const lastI = vals.map((v,i) => v == null ? -1 : i).filter(i => i >= 0).at(-1);
+  const real = vals.filter(v => v != null), now = data[k].at(-1);
+  const [g1,g2] = c.grad.split(",");
+  $("chart").innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H+AX}" role="img" aria-label="${c.label}, ${S.label}">
+    <defs><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g1}" stop-opacity=".35"/><stop offset="1" stop-color="${g2}" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${g1}"/><stop offset="1" stop-color="${g2}"/></linearGradient></defs>
+    <rect class="band" x="0" y="${y(c.hi)}" width="${W}" height="${y(c.lo)-y(c.hi)}" rx="6"/>
+    <line class="lim" x1="0" x2="${W}" y1="${y(c.hi)}" y2="${y(c.hi)}"/><line class="lim" x1="0" x2="${W}" y1="${y(c.lo)}" y2="${y(c.lo)}"/>
+    <text x="4" y="${y(c.hi)-4}">${c.hi}</text><text x="4" y="${y(c.lo)+12}">${c.lo}</text>
+    ${runs.map(r => r.length > 1 ? `<polygon points="${r[0][0].toFixed(1)},${H} ${pts(r)} ${r.at(-1)[0].toFixed(1)},${H}" fill="url(#cf)"/><polyline class="line" stroke="url(#cl)" points="${pts(r)}"/>` : `<circle cx="${r[0][0]}" cy="${r[0][1]}" r="2.5" fill="${g1}"/>`).join("")}
+    ${lastI != null ? `<circle cx="${x(lastI).toFixed(1)}" cy="${y(vals[lastI]).toFixed(1)}" r="5" fill="#fff" stroke="${g2}" stroke-width="3"/>` : `<text x="${W/2}" y="${H/2}" text-anchor="middle" style="font-size:11px">Collecting data… saved every minute</text>`}
+    ${S.ticks.map(([t,l]) => `<text x="${Math.min(W-14, Math.max(14, xt(t))).toFixed(1)}" y="${H+AX-3}" text-anchor="middle">${l}</text>`).join("")}</svg>`;
+  $("sNow").innerHTML = now == null ? "-" : `${fmt(k,now)}<small>${c.unit}</small>`;
+  $("sLab").textContent = `${c.label} · ${S.label}`;
+  const st = $("sState"); if (now == null){ st.className = "st none"; st.textContent = "No data"; } else { const [w,cls] = WORDS[k][stateOf(k,now)]; st.className = "st "+cls; st.textContent = isOld(k) ? "No signal" : w; }
+  $("sMin").textContent = real.length ? fmt(k, Math.min(...real)) : "-";
+  $("sMax").textContent = real.length ? fmt(k, Math.max(...real)) : "-";
+  $("sAvg").textContent = real.length ? fmt(k, real.reduce((a,b) => a+b, 0)/real.length) : "-";
+  $("sHint").textContent = `Shaded band = healthy range for ${PROFILES[profile].name.toLowerCase()}: ${c.lo} to ${c.hi} ${c.unit}.`;
+}
+
+/* ---------- watering ---------- */
+let waterLog = []; try{ waterLog = JSON.parse(store.get("gp2-water") || "[]"); }catch(e){ waterLog = []; }
+function ago(t){ if (!t) return "Not logged yet"; const s = (Date.now()-t)/1000; if (s<60) return "Just now"; if (s<3600) return Math.floor(s/60)+" min ago"; if (s<86400) return Math.floor(s/3600)+" h ago"; const d = Math.floor(s/86400); return d===1 ? "Yesterday" : d+" days ago"; }
+function care(){ $("wateredAgo").textContent = ago(waterLog.at(-1)); }
+$("btnWater").onclick = () => {
+  waterLog.push(Date.now()); if (waterLog.length > 60) waterLog.shift(); store.set("gp2-water", JSON.stringify(waterLog)); buzz(20); care();
+  if (conn === "demo" && scenario === "dry"){ scenario = "ok"; markScenario(); toast("Watering logged. Moisture is rising."); } else toast("Watering logged");
+};
+
+/* ---------- plant name / type ---------- */
+function setName(n){ $("plantName").textContent = n || "My plant"; document.title = (n || "My plant") + " · Guadalaplant"; }
+$("nameIn").value = store.get("gp2-name") || ""; setName($("nameIn").value.trim());
+$("nameIn").addEventListener("input", e => { const n = e.target.value.trim(); store.set("gp2-name", n); setName(n); });
+$("nameIn").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+function profiles(){
+  $("profiles").innerHTML = Object.entries(PROFILES).map(([id,p]) => `<button class="prof ${id===profile?"on":""}" data-p="${id}" aria-pressed="${id===profile}"><span><b>${p.name}</b><small>${p.hint} · soil ${p.moisture[0]}–${p.moisture[1]} % · ${p.temp[0]}–${p.temp[1]} °C · air ${p.hum[0]}–${p.hum[1]} %</small></span><span class="rd"></span></button>`).join("");
+  document.querySelectorAll("#profiles .prof").forEach(b => b.onclick = () => { profile = b.dataset.p; store.set("gp2-profile", profile); applyProfile(); buzz(12); profiles(); toast("Plant type: " + PROFILES[profile].name); render(); });
+}
+
+/* ---------- tabs / modes ---------- */
+let tab = store.get("gp2-tab") || "home"; if (!$("v-"+tab)) tab = "home";
+function go(t){
+  tab = t; store.set("gp2-tab", t);
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-"+t));
+  document.querySelectorAll("#tabs button").forEach(b => { const on = b.dataset.t === t; b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "page" : "false"); });
+  window.scrollTo({ top:0 }); if (t === "stats") stats(); if (t === "device") dataInfo();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { buzz(); go(b.dataset.t); });
+$("mode").onclick = () => { buzz(); go("device"); };
+
+function chip(){
+  const stale = live() && KEYS.every(isOld), m = $("mode");
+  const [cls,tx] = stale ? ["stale","No data"] : conn === "live" ? ["live","Live"] : conn === "reconnect" ? ["demo pulse","Reconnecting"] : ["demo","Demo"];
+  m.className = "chip " + cls; $("modeTx").textContent = tx;
+  $("connTitle").textContent = conn === "live" ? "Connected to pot" : conn === "reconnect" ? "Connection lost, retrying…" : "Not connected";
+}
+function render(){ gauges(); hero(); chip(); if (tab === "stats") stats(); }
+setInterval(render, 2000);   // refreshes the "no signal" state when a sensor goes quiet
+
+function markScenario(){ document.querySelectorAll("#scen button").forEach(b => b.classList.toggle("on", conn === "demo" && b.dataset.s === scenario)); }
+function setConn(c){ conn = c; chip(); connBtns(); markScenario(); }
+function startDemo(){ clearInterval(timer); if (conn !== "demo") setConn("demo"); timer = setInterval(demoStep, 1500); }
+document.querySelectorAll("#scen button").forEach(b => b.onclick = () => { buzz(); stopLive(); scenario = b.dataset.s; forced = null; startDemo(); markScenario(); render(); toast("Scenario: " + b.textContent.trim()); });
+$("btnDemo").onclick = () => { buzz(); stopLive(); startDemo(); toast("Using demo data"); };
+
+/* ---------- connection log ---------- */
+let logEmpty = true;
+const log = m => { const l = $("log"); if (logEmpty){ l.textContent = ""; logEmpty = false; } l.textContent += new Date().toLocaleTimeString("en-GB")+"  "+m+"\n"; l.scrollTop = l.scrollHeight; };
+$("support").textContent = navigator.serial ? "Showing demo data until you connect. The USB cable works with the Arduino directly." : "USB needs Chrome or Edge (desktop or Android). Showing demo data.";
+
+/* ---------- USB (Web Serial, Nano, 9600 baud) ---------- */
+let usbPort = null, usbReader = null, usbOn = false;
+function connBtns(){ $("btnUsb").textContent = usbOn ? "Disconnect USB" : "Connect via USB cable"; $("btnUsb").className = "btn block " + (usbOn ? "" : "primary");
+  $("btnConnect").textContent = (dev && dev.gatt && dev.gatt.connected) ? "Disconnect Bluetooth" : "Connect via Bluetooth"; }
+async function usbStop(){ if (!usbOn) return; usbOn = false; connBtns(); try{ if (usbReader) await usbReader.cancel(); }catch(e){} }
+$("btnUsb").onclick = async () => {
+  buzz();
+  if (usbOn){ await usbStop(); startDemo(); toast("USB disconnected"); return; }
+  if (!navigator.serial){ log("Web Serial not supported here."); toast("USB needs Chrome or Edge"); return; }
+  try{
+    stopLive();
+    usbPort = await navigator.serial.requestPort();
+    await usbPort.open({ baudRate:9600 });
+    usbOn = true; clearInterval(timer); forced = null; ts.moisture = ts.temp = ts.hum = Date.now();
+    setConn("live"); toast("Connected via USB"); log("USB connected.");
+    const dec = new TextDecoderStream(), done = usbPort.readable.pipeTo(dec.writable).catch(() => {});
+    usbReader = dec.readable.getReader(); let buf = "";
+    try{ while (true){ const {value, done:end} = await usbReader.read(); if (end) break; buf += value;
+      let i; while ((i = buf.indexOf("\n")) >= 0){ const line = buf.slice(0,i); buf = buf.slice(i+1); log(line.trim()); parseLine(line); } } }
+    catch(err){ log("USB error: "+err.message); }
+    usbReader.releaseLock(); await done; try{ await usbPort.close(); }catch(e){}
+    if (usbOn){ usbOn = false; log("USB lost."); startDemo(); toast("USB cable lost, showing demo data"); } else log("USB disconnected.");
+  }catch(err){ usbOn = false; connBtns(); log("Error: "+err.message); }
+};
+
+/* ---------- Bluetooth (BLE UART, HM-10 style) ---------- */
+const SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb", CHAR = "0000ffe1-0000-1000-8000-00805f9b34fb";
+let dev = null, userDisc = false;
+function onBtDisc(){ log("Bluetooth disconnected."); if (userDisc){ userDisc = false; startDemo(); return; } startDemo(); toast("Bluetooth lost, showing demo data"); }
+function stopLive(){ usbStop(); if (dev && dev.gatt && dev.gatt.connected){ userDisc = true; dev.gatt.disconnect(); } }
+$("btnConnect").onclick = async () => {
+  buzz();
+  if (usbOn || (dev && dev.gatt && dev.gatt.connected)){ stopLive(); startDemo(); toast("Disconnected"); return; }
+  if (!navigator.bluetooth){ log("Web Bluetooth not supported here."); toast("Bluetooth needs Chrome on Android or desktop"); return; }
+  try{
+    dev = await navigator.bluetooth.requestDevice({ acceptAllDevices:true, optionalServices:[SERVICE] });
+    dev.addEventListener("gattserverdisconnected", onBtDisc);
+    const ch = await (await (await dev.gatt.connect()).getPrimaryService(SERVICE)).getCharacteristic(CHAR);
+    await ch.startNotifications(); let buf = ""; const dec = new TextDecoder();
+    ch.addEventListener("characteristicvaluechanged", e => { buf += dec.decode(e.target.value); let i; while ((i = buf.indexOf("\n")) >= 0){ const line = buf.slice(0,i); buf = buf.slice(i+1); log(line.trim()); parseLine(line); } });
+    clearInterval(timer); forced = null; ts.moisture = ts.temp = ts.hum = Date.now(); setConn("live"); toast("Connected via Bluetooth"); log("Bluetooth connected.");
+  }catch(err){ log("Error: "+err.message); connBtns(); }
+};
+
+/* ---------- start ---------- */
+applyProfile(); profiles(); initGauges(); go(tab);
+for (let i = 0; i < HIST; i++) demoStep();
+startDemo(); connBtns(); markScenario(); care(); setInterval(care, 30000); dataInfo(); render();
+</script>
+</body>
+</html>
